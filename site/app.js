@@ -590,38 +590,29 @@ function banner(portfolio) {
     performanceSection(portfolio));
 }
 
-/** The small chart stays in place while the commentary scrolls past it. */
+/** The best and worst trades stay in place while the commentary scrolls past them. */
 function commentary(portfolio) {
   return h("section", { class: "commentary" },
     h("div", { class: "pinned" },
       h("h2", {}, "Commentary"),
-      chartPreview(portfolio.series)),
+      extremes()),
     portfolio.commentary
       ? h("div", { class: "words" }, paragraphs(portfolio.commentary))
       : h("p", { class: "quiet" }, "No overall commentary has been written yet."));
 }
 
-/** A small copy of the return chart. It takes the reader back to the full one. */
-function chartPreview(series) {
-  if (series.length < 2) return null;
-  const [width, height] = [600, 150];
-  const lines = ["portfolio_pct", "benchmark_pct"].map((field) => series.map((point) => point[field]));
-  const [low, high] = [Math.min(...lines.flat()), Math.max(...lines.flat())];
-  const first = dayNumber(series[0].date);
-  const days = dayNumber(series.at(-1).date) - first;
-  const xs = series.map((point) => ((dayNumber(point.date) - first) / days) * width);
-  const yOf = (value) => 3 + (1 - (value - low) / (high - low || 1)) * (height - 6);
-  const showChart = () => {
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const target = document.getElementById("over-time");
-    target.focus({ preventScroll: true });
-    target.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
-  };
-  const drawing = svg("svg", { viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: "none", "aria-hidden": "true" },
-    ribbon(lines[0], lines[1], xs, yOf),
-    svg("path", { class: "line benchmark", d: linePath(lines[1].map((value, i) => [xs[i], yOf(value)])) }),
-    svg("path", { class: "line portfolio", d: linePath(lines[0].map((value, i) => [xs[i], yOf(value)])) }));
-  return h("button", { type: "button", class: "chart-preview", onclick: showChart }, drawing, h("span", {}, "Back to the full chart"));
+/** Highest and lowest return among stocks and ETFs, whether sold or still held. */
+function extremes() {
+  const ranked = data.positions.filter((position) => !isOption(position)).sort((a, b) => b.return_pct - a.return_pct);
+  if (ranked.length < 2) return null;
+  const item = (label, position) => h("div", { class: "extreme" },
+    h("dt", {}, label),
+    h("dd", {}, h("a", { class: "ticker", href: positionLink(position.id) }, position.ticker), change(position.return_pct)),
+    h("dd", { class: "note" }, position.status === "open" ? "Still own it" : `Sold ${position.closed}`,
+      ", ", signed(versusBenchmark(position), " pts"), " versus ZSP"));
+  return h("div", {},
+    h("dl", { class: "extremes" }, item("Best trade", ranked[0]), item("Worst trade", ranked.at(-1))),
+    h("p", { class: "explain" }, "By return, stocks and ETFs only. Options are listed under closed trades and holdings."));
 }
 
 const RIBBON_LINES = 13;
@@ -1168,11 +1159,45 @@ function journalHash(filters) {
   return `#/journal${text ? `?${text}` : ""}`;
 }
 
+/** The same marks as under the portfolio chart. Selecting a week filters the journal to it. */
+function weekPicker(onPick) {
+  const weeks = tradesByWeek();
+  const host = h("div", { class: "week-picker" });
+  let [drawnWidth, picked] = [0, ""];
+  host.select = (week) => {
+    picked = week;
+    for (const link of host.querySelectorAll("a")) link.classList.toggle("unpicked", Boolean(week) && link.getAttribute("href") !== weekLink({ start: week }));
+  };
+  host.draw = () => {
+    const width = host.clientWidth;
+    if (!width || width === drawnWidth || !weeks.length) return;
+    drawnWidth = width;
+    const first = dayNumber(weeks[0].start);
+    const last = dayNumber(weeks.at(-1).start) + 6;
+    const xOf = (day) => ((day - first) / (last - first)) * width;
+    const strip = weekStrip(weeks, xOf, 26);
+    host.replaceChildren(svg("svg", { width, height: 26 + strip.height, viewBox: `0 0 ${width} ${26 + strip.height}`, "aria-hidden": "true" },
+      dateTicks(first, last, xOf).map((tick) => svg("text", { class: "tick", x: tick.x, y: 12, "text-anchor": tick.anchor || "middle" }, tick.label)),
+      strip.node));
+    host.select(picked);
+  };
+  host.addEventListener("click", (event) => {
+    const link = event.target.closest("a");
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    const week = new URLSearchParams(link.getAttribute("href").split("?")[1]).get("week");
+    onPick(week === picked ? "" : week);
+  });
+  new ResizeObserver(host.draw).observe(host);
+  return host;
+}
+
 function journalScreen(query) {
   const filters = readFilters(query);
   const entries = journalEntries();
   const count = h("p", { class: "result-count", role: "status" });
   const results = h("div", { class: "journal" });
+  const picker = weekPicker((week) => update({ week }));
   const weekButton = h("button", { type: "button", class: "week-filter", onclick: () => update({ week: "" }) });
 
   // Filters rewrite the address without leaving the page, so keyboard focus stays on the control.
@@ -1185,6 +1210,7 @@ function journalScreen(query) {
   function showResults() {
     const found = entries.filter((entry) => matchesFilters(entry, filters));
     count.textContent = `Showing ${found.length} of ${plural(entries.length, "entry").replace("entrys", "entries")}`;
+    picker.select(filters.week);
     weekButton.hidden = !filters.week;
     weekButton.textContent = `Week of ${filters.week} ✕`;
     weekButton.setAttribute("aria-label", `Remove the week of ${filters.week} filter`);
@@ -1207,7 +1233,7 @@ function journalScreen(query) {
     content: [
       h("h1", { tabindex: "-1" }, "Journal"),
       h("p", { class: "lede" }, `Everything I decided and why, newest first. ${explained} of ${plural(lookup.decidedTrades.length, "trade")} ${explained === 1 ? "has" : "have"} a written reason.`),
-      controls.node, count, results,
+      picker, controls.node, count, results,
     ],
   };
 }
@@ -1299,7 +1325,7 @@ function showScreen() {
   main.replaceChildren(...screen.content.filter(Boolean));
   introShown = true;
   // A chart needs its width, so it can only be drawn once it is on the page.
-  for (const host of main.querySelectorAll(".chart")) host.draw();
+  for (const host of main.querySelectorAll(".chart, .week-picker")) host.draw();
   markCurrentPage(location.hash);
 
   const savedScroll = followedLink ? 0 : scrollPositions.get(location.hash) || 0;

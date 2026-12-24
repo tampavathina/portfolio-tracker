@@ -9,48 +9,50 @@
 @font-face { font-family: Literata; src: url("fonts/literata.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 
 :root {
-  color-scheme: light;
-  --page: #eff2f4;
-  --raised: #fafbfc;
-  --ink: #1d2a3f;
-  --ink-soft: #546175;
-  --rule: #d6dce3;
-  --rule-strong: #94a0b1;
-  --tint: #e3e8ed;
-  --accent: #35549b;
-  --block: #46619f;
-  --benchmark: #718096;
-  --gain: #076442;
-  --loss: #b0261e;
-  --notice: #744b00;
-  --mark: #e6cf86;
-  --mark-edge: #8f783a;
+  color-scheme: dark;
+  --page: #211f2d;
+  --raised: #302d42;
+  --ink: #f6f3fa;
+  --ink-soft: #cfc9dc;
+  --rule: #3b374d;
+  --rule-strong: #7a7394;
+  --tint: #2a2739;
+  --accent: #dacfff;
+  --line: #ffffff;
+  --block: #5d5480;
+  --benchmark: #b3a8d6;
+  --gain: #93e3bb;
+  --loss: #ffb5ab;
+  --notice: #f0cb8c;
+  --mark: #e6cc88;
+  --mark-edge: #e6cc88;
+
+  --violet: #5d5480;
+  --glow: #8d5b56;
+  --slate: #34314a;
 
   --sans: Archivo, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   --words: Literata, Charter, "Iowan Old Style", Cambria, Georgia, serif;
   --margin: 212px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --page: #151d2b;
-    --raised: #202a3b;
-    --ink: #e8ecf2;
-    --ink-soft: #a9b4c4;
-    --rule: #2d394c;
-    --rule-strong: #596880;
-    --tint: #1d2737;
-    --accent: #9db4e8;
-    --block: #46619f;
-    --benchmark: #8b98ab;
-    --gain: #66d6a4;
-    --loss: #ff9d92;
-    --notice: #edc27a;
-    --mark: #d9c27c;
-    --mark-edge: #d9c27c;
-  }
+/* Dusk at the top of every page, night by the time the reading starts. The faint grain stops the
+   wide gradient from showing bands. */
+body::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 720px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(38% 46% at 100% 0, var(--slate) 0, transparent 100%),
+    radial-gradient(46% 24% at 4% 0, var(--slate) 0, transparent 100%),
+    linear-gradient(203deg, transparent 14%, var(--glow) 34%, transparent 56%),
+    var(--violet);
+  mask-image: linear-gradient(#000 25%, transparent);
 }
+body:has(.banner)::before { height: 1250px; }
 
 * { box-sizing: border-box; }
 
@@ -67,7 +69,7 @@ body {
 
 h1, h2, h3, h4, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
-h1 { font-size: 60px; font-weight: 750; font-stretch: 118%; line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance; }
+h1 { font-size: 60px; font-weight: 620; font-stretch: 112%; line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance; }
 h2 { font-size: 26px; font-weight: 700; font-stretch: 112%; line-height: 1.2; letter-spacing: -0.015em; }
 h3 { font-size: 16px; font-weight: 600; line-height: 1.45; }
 h4 { font-size: 14px; font-weight: 600; }
@@ -120,6 +122,8 @@ main > h1 + p { margin-top: 12px; }
 
 /* Front page. The chart is the banner; the commentary scrolls past a small copy of it. */
 
+.opening, .masthead, .banner .chart-heading, .banner .chart, main > .lede, main > .back, h1 > .company, .figures, .trips { --ink-soft: #f1edf7; }
+.banner .chart { --rule: rgb(255 255 255 / 0.13); --rule-strong: rgb(255 255 255 / 0.4); }
 .opening { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px 40px; }
 .opening h1 { max-width: 10em; font-size: 54px; }
 @media (min-width: 1160px) { .opening { display: grid; grid-template-columns: minmax(0, 1fr) auto; } }
@@ -146,16 +150,18 @@ main > h1 + p { margin-top: 12px; }
 @keyframes read { 0%, 12% { opacity: 0.68; } 35%, 70% { opacity: 1; } 95%, 100% { opacity: 0.68; } }
 @keyframes read-first { 0%, 70% { opacity: 1; } 95%, 100% { opacity: 0.68; } }
 
-.chart-preview { display: block; width: 100%; margin-top: 26px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
-.chart-preview svg { display: block; width: 100%; height: 210px; overflow: visible; }
-.chart-preview path { vector-effect: non-scaling-stroke; }
-.chart-preview span { display: inline-block; margin-top: 10px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.chart-preview:hover span { text-decoration-thickness: 2px; }
+.extremes { display: grid; gap: 26px; margin-top: 28px; }
+.extreme { padding-left: 20px; border-left: 1px solid var(--rule-strong); }
+.extreme dt { color: var(--ink-soft); font-size: 14px; }
+.extreme dd:not(.note) { display: flex; align-items: baseline; gap: 16px; font-size: 40px; font-weight: 620; font-stretch: 110%; line-height: 1.2; letter-spacing: -0.035em; }
+.extreme .ticker { font-size: inherit; font-weight: inherit; letter-spacing: inherit; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.extreme .note { margin-top: 4px; color: var(--ink-soft); font-size: 14px; }
+.extremes + .explain { margin-top: 24px; max-width: 40ch; font-size: 13px; }
 .ribbon path { fill: none; stroke: var(--benchmark); stroke-width: 0.8; stroke-linejoin: round; opacity: 0.75; }
 
 .headline-figures { display: grid; grid-template-columns: auto auto auto; justify-content: start; gap: 14px 40px; align-items: start; }
 .hero dt { margin-bottom: 4px; color: var(--ink-soft); font-size: 14px; }
-.hero dd { font-size: 58px; font-weight: 750; font-stretch: 110%; line-height: 1; letter-spacing: -0.045em; }
+.hero dd { font-size: 58px; font-weight: 620; font-stretch: 110%; line-height: 1; letter-spacing: -0.045em; }
 .figures { display: flex; flex-wrap: wrap; gap: 20px 56px; margin-top: 32px; }
 .figure dt { color: var(--ink-soft); font-size: 14px; }
 .figure dd { font-size: 25px; font-weight: 650; line-height: 1.25; letter-spacing: -0.015em; }
@@ -177,7 +183,7 @@ main > h1 + p { margin-top: 12px; }
 .tick { fill: var(--ink-soft); font-size: 12px; font-variant-numeric: tabular-nums; }
 .end-label { fill: var(--ink); font-size: 15px; font-weight: 700; }
 .line { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
-.line.portfolio { stroke: var(--accent); stroke-width: 3.25; }
+.line.portfolio { stroke: var(--line); stroke-width: 3.25; }
 .line.benchmark { stroke: var(--benchmark); }
 .crosshair { stroke: var(--ink-soft); }
 .dot { stroke: var(--page); stroke-width: 2; paint-order: stroke; }
@@ -190,7 +196,7 @@ main > h1 + p { margin-top: 12px; }
 .tooltip-row { display: flex; align-items: baseline; gap: 8px; }
 
 .key { flex: none; width: 16px; height: 0; border-top: 2px solid; align-self: center; }
-.key.portfolio { color: var(--accent); }
+.key.portfolio { color: var(--line); }
 .key.benchmark { color: var(--benchmark); }
 .key.none { display: none; }
 
@@ -202,7 +208,7 @@ main > h1 + p { margin-top: 12px; }
 .week-strip .hit { fill: transparent; }
 .week-strip .explained { fill: var(--mark); stroke: var(--mark-edge); stroke-width: 1; }
 .week-strip .unexplained { fill: none; stroke: var(--ink-soft); stroke-width: 1; }
-.week-strip a:hover .hit { fill: var(--rule); }
+.week-strip a:hover .hit { fill: rgb(255 255 255 / 0.16); }
 .week-strip a:hover .explained { stroke-width: 2; }
 
 .lane-name { position: absolute; left: 0; color: var(--ink-soft); font-size: 12px; line-height: 18px; }
@@ -338,6 +344,14 @@ a.ticker:hover { color: var(--accent); text-decoration-color: currentColor; }
 
 /* Journal */
 
+.week-picker { margin-top: 32px; }
+.week-picker svg { display: block; }
+.week-picker .tick { fill: #f1edf7; }
+.week-picker .hit { rx: 2px; }
+.week-picker a { transition: opacity 0.2s; }
+.week-picker .unpicked { opacity: 0.3; }
+.week-picker .unpicked:hover { opacity: 0.8; }
+
 .filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 20px; margin-top: 28px; }
 .filters label { display: grid; gap: 4px; color: var(--ink-soft); font-size: 14px; }
 .filters select { min-width: 132px; min-height: 40px; padding: 0 10px; border: 1px solid var(--rule-strong); border-radius: 3px; background: var(--raised); color: var(--ink); font: inherit; font-size: 16px; }
@@ -361,7 +375,6 @@ a.ticker:hover { color: var(--accent); text-decoration-color: currentColor; }
 @media (max-width: 760px) {
   body { padding: 0 18px; }
   h1, .opening h1 { font-size: 44px; }
-  .chart-preview svg { height: 110px; }
   .allocation { height: 84px; gap: 2px; }
   .commentary .words { font-size: 20px; }
   .commentary .words > * + * { margin-top: 20px; }
