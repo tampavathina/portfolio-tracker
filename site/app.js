@@ -752,7 +752,8 @@ function holdingName(position) {
 
 function thesisLine(position) {
   if (isOption(position)) return h("span", { class: "quiet" }, "Option. Theses are written for the stock.");
-  const latest = thesesFor(position.ticker).at(-1);
+  // A holding with no thesis of its own shows what its latest thesis check says.
+  const latest = thesesFor(position.ticker).at(-1) || position.thesis_checks.find((check) => check.text);
   if (!latest) return missingNote();
   return h("span", { class: "clip" }, latest.text);
 }
