@@ -1,8 +1,8 @@
 {
- "as_of": "2026-12-22",
+ "as_of": "2026-12-23",
  "portfolio": {
-  "return_pct": 10.45,
-  "benchmark_return_pct": -0.97,
+  "return_pct": 10.21,
+  "benchmark_return_pct": 0.01,
   "series": [
    {
     "date": "2026-06-19",
@@ -663,9 +663,14 @@
     "date": "2026-12-22",
     "portfolio_pct": 11,
     "benchmark_pct": -1
+   },
+   {
+    "date": "2026-12-23",
+    "portfolio_pct": 11,
+    "benchmark_pct": 0
    }
   ],
-  "commentary": "My goal with this money isn't to build a portfolio for life. It's to learn as much as I can about different sectors, types of equities, and investing as a whole. I started with a diversified ETF base, then moved into individual companies on purpose, taking on more risk to learn more.\n\nI judge a trade on whether the decision was rooted in sound principles at the time, not only on its return. A good outcome can come from a bad decision.\n\nMy best trades came from understanding why the market was wrong and adding once my thesis was proven, like AppLovin and Zeta. My worst came from reacting to price: selling Bitcoin on a small dip, trading on impulse, and holding a 2x leveraged fund without a stop-loss.\n\nLooking back, I can see a progression. My early moves were closer to emotional trading, like selling Bitcoin ten days after buying it because of a small drop. My later ones, like adding to AppLovin after its results backed up my thesis, are more rooted in logic and reasoning. It hasn't been a straight line, and I still have a ways to go: setting a stop-loss before I hold something leveraged, and basing options trades on more than a feel for sentiment.\n\nMost of my gains come from two stocks, so I don't treat beating the S&P 500 over six months as proof of skill. What I'm working on now is setting an exit rule before I buy, and sticking to it.",
+  "commentary": "I started investing in June. My current goal isn't to build a portfolio for life, it's to learn as much as I can about different sectors, types of equities, and investing as a whole before I begin my career. I started with a diversified ETF base, then, realizing playing it passive was limiting what I was learning, I moved into more individual companies.\n\nI judge a trade on whether the decision was rooted in sound principles at the time, not only on its return. A good outcome can come from a bad decision.\n\nMy best trades came from understanding when and why the market was wrong and adding once my thesis was proven, like AppLovin and Zeta. My worst came from reacting to price: selling Bitcoin on a small dip, trading on “feel”, and holding a 2x leveraged fund without a stop-loss.\n\nLooking back, I can see a progression. My early moves were closer to emotional trading, like selling Bitcoin ten days after buying it because of a small drop. My later ones, like adding to AppLovin after its results backed up my thesis, are more rooted in logic and reasoning.\n\nMoving forward, I want to continue to explore options, investigate different sectors, and learn how to trade macroeconomic events.",
   "missing_rationale_count": 0,
   "hidden_trade_count": 2
  },
@@ -680,10 +685,10 @@
    "status": "open",
    "opened": "2026-06-19",
    "closed": null,
-   "days_held": 186,
-   "weight_pct": 5.89,
-   "return_pct": 1.91,
-   "benchmark_return_pct": -0.97,
+   "days_held": 187,
+   "weight_pct": 6.06,
+   "return_pct": 2.71,
+   "benchmark_return_pct": 0.01,
    "price_source": "market",
    "currency": "CAD",
    "prices": [
@@ -1234,6 +1239,10 @@
     {
      "date": "2026-12-22",
      "close": 46.96
+    },
+    {
+     "date": "2026-12-23",
+     "close": 48.25
     }
    ],
    "trades": [
@@ -2401,10 +2410,10 @@
    "status": "open",
    "opened": "2026-06-22",
    "closed": null,
-   "days_held": 183,
-   "weight_pct": 29.69,
-   "return_pct": 39.27,
-   "benchmark_return_pct": -0.39,
+   "days_held": 184,
+   "weight_pct": 28.74,
+   "return_pct": 36.33,
+   "benchmark_return_pct": 0.6,
    "price_source": "market",
    "currency": "USD",
    "prices": [
@@ -2943,6 +2952,10 @@
     {
      "date": "2026-12-22",
      "close": 38.05
+    },
+    {
+     "date": "2026-12-23",
+     "close": 36.8
     }
    ],
    "trades": [
@@ -3118,10 +3131,10 @@
    "status": "open",
    "opened": "2026-06-22",
    "closed": null,
-   "days_held": 183,
-   "weight_pct": 9.42,
-   "return_pct": -10.25,
-   "benchmark_return_pct": -0.39,
+   "days_held": 184,
+   "weight_pct": 9.66,
+   "return_pct": -9.3,
+   "benchmark_return_pct": 0.6,
    "price_source": "market",
    "currency": "USD",
    "prices": [
@@ -3660,6 +3673,10 @@
     {
      "date": "2026-12-22",
      "close": 12.98
+    },
+    {
+     "date": "2026-12-23",
+     "close": 13.31
     }
    ],
    "trades": [
@@ -4291,10 +4308,10 @@
    "status": "open",
    "opened": "2026-08-13",
    "closed": null,
-   "days_held": 131,
-   "weight_pct": 15.91,
-   "return_pct": 46.18,
-   "benchmark_return_pct": -3.09,
+   "days_held": 132,
+   "weight_pct": 15.88,
+   "return_pct": 45.64,
+   "benchmark_return_pct": -2.13,
    "price_source": "market",
    "currency": "USD",
    "prices": [
@@ -4697,6 +4714,10 @@
     {
      "date": "2026-12-22",
      "close": 497.6
+    },
+    {
+     "date": "2026-12-23",
+     "close": 496.49
     }
    ],
    "trades": [
@@ -5476,10 +5497,10 @@
    "status": "open",
    "opened": "2026-09-15",
    "closed": null,
-   "days_held": 98,
-   "weight_pct": 8.52,
-   "return_pct": 13.8,
-   "benchmark_return_pct": -0.38,
+   "days_held": 99,
+   "weight_pct": 8.59,
+   "return_pct": 14.38,
+   "benchmark_return_pct": 0.61,
    "price_source": "market",
    "currency": "CAD",
    "prices": [
@@ -5782,6 +5803,10 @@
     {
      "date": "2026-12-22",
      "close": 46.9
+    },
+    {
+     "date": "2026-12-23",
+     "close": 47.19
     }
    ],
    "trades": [
@@ -6177,10 +6202,10 @@
    "status": "open",
    "opened": "2026-11-10",
    "closed": null,
-   "days_held": 42,
-   "weight_pct": 11.58,
-   "return_pct": -22.2,
-   "benchmark_return_pct": -1.52,
+   "days_held": 43,
+   "weight_pct": 12.09,
+   "return_pct": -18.95,
+   "benchmark_return_pct": -0.55,
    "price_source": "market",
    "currency": "CAD",
    "prices": [
@@ -6331,6 +6356,10 @@
     {
      "date": "2026-12-22",
      "close": 29.89
+    },
+    {
+     "date": "2026-12-23",
+     "close": 31.14
     }
    ],
    "trades": [
@@ -6370,10 +6399,10 @@
    "status": "open",
    "opened": "2026-11-10",
    "closed": null,
-   "days_held": 42,
-   "weight_pct": 16.64,
-   "return_pct": 0.96,
-   "benchmark_return_pct": -1.52,
+   "days_held": 43,
+   "weight_pct": 16.62,
+   "return_pct": 0.63,
+   "benchmark_return_pct": -0.55,
    "price_source": "market",
    "currency": "USD",
    "prices": [
@@ -6520,6 +6549,10 @@
     {
      "date": "2026-12-22",
      "close": 286.02
+    },
+    {
+     "date": "2026-12-23",
+     "close": 285.5
     }
    ],
    "trades": [
@@ -6798,10 +6831,10 @@
    "status": "open",
    "opened": "2026-12-03",
    "closed": null,
-   "days_held": 19,
+   "days_held": 20,
    "weight_pct": 1.67,
-   "return_pct": -33.41,
-   "benchmark_return_pct": -0.67,
+   "return_pct": -33.51,
+   "benchmark_return_pct": 0.31,
    "price_source": "last_trade",
    "currency": "USD",
    "prices": [],
