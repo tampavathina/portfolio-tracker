@@ -14,6 +14,7 @@ const main = document.getElementById("main");
 const MISSING = "rationale missing";
 let data = null;
 let lookup = null;
+let introShown = false;
 
 
 /* ---------- 1. Helpers ---------- */
@@ -147,11 +148,18 @@ function change(value, unit = "%") {
 const tag = (text, style = "") => h("span", { class: `tag ${style}` }, text);
 const missingNote = (text = MISSING) => h("span", { class: "missing" }, text);
 
-/** Heading in the left margin, content on the right. Used by every screen. */
+/** Heading above, content at full width. For charts and tables. */
 function section(title, ...content) {
   return h("section", { class: "section" },
     h("h2", { class: "section-title" }, title),
     h("div", { class: "section-body" }, ...content));
+}
+
+/** Heading in the left column, content on the right. For anything that is read. */
+function readingSection(title, ...content) {
+  const node = section(title, ...content);
+  node.classList.add("beside");
+  return node;
 }
 
 /** Turn journal text into paragraphs, and runs of "- " lines into lists. */
@@ -345,7 +353,8 @@ function linePath(points) {
 /**
  * A line chart that redraws when its width changes.
  * spec: {
- *   label, dates, series: [{ name, style, values, endLabel }], format(value), height,
+ *   label, dates, series: [{ name, style, values, endLabel }], format(value), height (wide screens),
+ *   intro                                    draw the line in when the chart first appears
  *   details(i) -> [{ value, name, style }]   rows for the tooltip
  *   dots: [{ date, value, style }]           trades at their price
  *   lanes: [{ name, markers }]               buttons under the chart, see drawLanes
@@ -353,7 +362,8 @@ function linePath(points) {
  * }
  */
 function chart(spec) {
-  const host = h("div", { class: "chart" });
+  const host = h("div", { class: `chart ${spec.intro ? "intro" : ""}` });
+  if (spec.intro) setTimeout(() => host.classList.remove("intro"), 2500);
   let drawnWidth = 0;
   host.draw = () => {
     const width = host.clientWidth;
@@ -370,7 +380,7 @@ function drawChart(host, spec, width) {
   const dots = spec.dots || [];
   const showEndLabels = width > 620 && spec.series.some((series) => series.endLabel);
   const plotWidth = width - PLOT_LEFT - (showEndLabels ? 124 : 14);
-  const plotHeight = spec.height || 260;
+  const plotHeight = (width > 620 && spec.height) || 260;
   const top = 10;
 
   const days = [...spec.dates, ...dots.map((dot) => dot.date)].map(dayNumber);
@@ -396,7 +406,7 @@ function drawChart(host, spec, width) {
       svg("text", { class: "tick", x: tick.x, y: plotBottom + 20, "text-anchor": tick.anchor || "middle" }, tick.label)),
     // Drawn last to first, so the first series sits on top.
     spec.series.map((series) => svg("path", {
-      class: `line ${series.style}`, d: linePath(series.values.map((value, i) => [xOf(dayNumber(spec.dates[i])), yOf(value)])),
+      class: `line ${series.style}`, pathLength: 1, d: linePath(series.values.map((value, i) => [xOf(dayNumber(spec.dates[i])), yOf(value)])),
     })).reverse(),
     showEndLabels ? endLabels(spec, xOf(lastDay) + 10, yOf) : [],
     dots.map((dot) => svg("circle", { class: `dot ${dot.style}`, r: 4.5, cx: xOf(dayNumber(dot.date)), cy: yOf(dot.value) })),
@@ -556,18 +566,19 @@ function portfolioScreen() {
   return {
     title: "Portfolio",
     content: [
-      h("h1", { tabindex: "-1", class: "tagline" }, "Real trades, and the reasoning behind them."),
-      headline(data.portfolio),
+      h("div", { class: "opening" },
+        h("h1", { tabindex: "-1", class: "tagline" }, "Real trades, and the reasoning behind them."),
+        headline(data.portfolio)),
       performanceSection(data.portfolio),
       section("Holdings", open.length ? holdingsTable(open) : h("p", {}, "Nothing is held right now.")),
       section("Closed trades", closed.length
         ? [h("p", { class: "explain" }, h("strong", {}, "Decision: "), DECISION_MEANING, " ", h("strong", {}, "Result: "), RESULT_MEANING),
           closedTable(closed)]
         : h("p", {}, "No trades have been closed yet.")),
-      section("Commentary", data.portfolio.commentary
+      readingSection("Commentary", data.portfolio.commentary
         ? journalText(data.portfolio.commentary)
         : h("p", { class: "quiet" }, "No overall commentary has been written yet.")),
-      section("Notes", notes(data.portfolio)),
+      readingSection("Notes", notes(data.portfolio)),
     ],
   };
 }
@@ -601,11 +612,12 @@ function performanceSection(portfolio) {
   const weeks = tradesByWeek();
 
   return section("Over time",
-    h("h3", {}, "Time-weighted return, day by day"),
-    h("p", { class: "explain" },
-      "This ignores when money was added, so it can end slightly away from the headline figure, which is profit divided by the starting deposit."),
-    legend(lines.map((line) => ({ style: line.style, text: line.endLabel }))),
+    h("div", { class: "chart-heading" },
+      h("h3", {}, "Time-weighted return, day by day"),
+      legend(lines.map((line) => ({ style: line.style, text: line.endLabel })))),
     chart({
+      height: 330,
+      intro: !introShown,
       label: "Time-weighted return by date. Use the arrow keys to read values.",
       dates: series.map((point) => point.date),
       series: lines,
@@ -617,7 +629,9 @@ function performanceSection(portfolio) {
       { mark: h("span", { class: "square explained" }), text: "Trade with a written reason" },
       { mark: h("span", { class: "square unexplained" }), text: `Trade with ${MISSING}` },
     ]) : null,
-    weeks.length ? h("p", { class: "explain" }, "One square per trade, stacked by week. Select a week to read it in the journal.") : null,
+    weeks.length ? h("p", { class: "explain" }, "One mark per trade, stacked by week. Select a week to read it in the journal.") : null,
+    h("p", { class: "explain" },
+      "The return line ignores when money was added, so it can end slightly away from the headline figure, which is profit divided by the starting deposit."),
     dataTable("Daily returns as a table", "Time-weighted return by date", [
       { title: "Date", cell: (point) => point.date },
       { title: "Portfolio", className: "number", cell: (point) => signedWhole(point.portfolio_pct) },
@@ -637,23 +651,24 @@ function tradesByWeek() {
 
 const weekLink = (week) => `#/journal?week=${week.start}`;
 
-/** Small squares under the chart: solid when the trade has a reason, hollow when it doesn't. */
+/** A pile of highlighter strokes per week under the chart: filled when the trade has a reason, hollow when it doesn't. */
 function weekStrip(weeks, xOf, top) {
   if (!weeks.length) return { node: null, height: 0 };
   const tallest = Math.max(...weeks.map((week) => week.trades.length));
-  const pitch = Math.max(5, Math.min(10, 110 / tallest));
-  const size = pitch - 2.5;
+  const pitch = Math.max(6, Math.min(12, 165 / tallest));
+  const size = pitch - 3;
+  const strokeWidth = Math.max(5, Math.min(30, (xOf(7) - xOf(0)) * 0.78));
   const height = tallest * pitch + 6;
   const node = svg("g", { class: "week-strip" }, weeks.map((week) => {
-    const middle = Math.max(PLOT_LEFT + size / 2, xOf(dayNumber(week.start) + 2));
+    const middle = Math.max(strokeWidth / 2, xOf(dayNumber(week.start) + 2));
     const explainedFirst = [...week.trades].sort((a, b) => hasReason(b) - hasReason(a));
     // Not in the tab order: the table below the chart has the same links for keyboard users.
     return svg("a", { href: weekLink(week), tabindex: "-1" },
       svg("title", {}, `Week of ${week.start}: ${plural(week.trades.length, "trade")}, ${week.trades.filter(hasReason).length} with a reason`),
-      svg("rect", { class: "hit", x: middle - 6, y: top, width: 12, height }),
+      svg("rect", { class: "hit", x: middle - strokeWidth / 2 - 2, y: top - 2, width: strokeWidth + 4, height: week.trades.length * pitch + 5 }),
       explainedFirst.map((trade, i) => svg("rect", {
         class: hasReason(trade) ? "explained" : "unexplained",
-        x: middle - size / 2, y: top + 2 + i * pitch, width: size, height: size, rx: 1,
+        x: middle - strokeWidth / 2, y: top + 2 + i * pitch, width: strokeWidth, height: size,
       })));
   }));
   return { node, height };
@@ -771,10 +786,10 @@ function sharesPart(ticker, trips, trip) {
     trips.length > 1 ? tripPicker(trips, trip) : null,
     tripFigures(trip),
     section("Price", priceChart(trip, trades, timeline)),
-    section("Timeline", thesisInfo.note, timeline.node),
-    section("Exit conditions", exitConditions(thesisInfo.current, trip.evaluation)),
-    trip.status === "closed" ? section("Evaluation", evaluation(trip, thesisInfo.current)) : null,
-    trip.status === "open" || trip.thesis_checks.length ? section("Thesis check", thesisChecks(trip.thesis_checks)) : null,
+    readingSection("Timeline", thesisInfo.note, timeline.node),
+    readingSection("Exit conditions", exitConditions(thesisInfo.current, trip.evaluation)),
+    trip.status === "closed" ? readingSection("Evaluation", evaluation(trip, thesisInfo.current)) : null,
+    trip.status === "open" || trip.thesis_checks.length ? readingSection("Thesis check", thesisChecks(trip.thesis_checks)) : null,
   ];
 }
 
@@ -782,7 +797,7 @@ function noSharesPart(ticker) {
   const theses = thesesFor(ticker);
   return [
     h("p", { class: "quiet" }, "No shares of this stock have been held."),
-    theses.length ? section("Theses", tradeTimeline(ticker, [], { shown: theses }).node) : null,
+    theses.length ? readingSection("Theses", tradeTimeline(ticker, [], { shown: theses }).node) : null,
   ];
 }
 
@@ -1221,6 +1236,7 @@ function showScreen() {
   const screen = screenFor(location.hash);
   document.title = screen.title === "Portfolio" ? "Portfolio Tracker" : `${screen.title} · Portfolio Tracker`;
   main.replaceChildren(...screen.content.filter(Boolean));
+  introShown = true;
   // A chart needs its width, so it can only be drawn once it is on the page.
   for (const host of main.querySelectorAll(".chart")) host.draw();
   markCurrentPage(location.hash);
