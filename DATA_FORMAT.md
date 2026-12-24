@@ -4,15 +4,21 @@
 
 ## Rules
 - Percentages are numbers in percent (`12.5` means 12.5%), rounded to 2 decimals. Dates are `YYYY-MM-DD`.
-- `data.json` never holds a share count, cash amount, deposit figure or portfolio value. Per-share market prices are fine.
+- `data.json` never holds a share count, cash amount, deposit figure or portfolio value. Per-share market prices are fine. There is no field for uninvested money: the site shows it as 100 minus the open weights.
 - **Position:** first buy to zero shares. A later buy starts a new one: `IBIT-1`, `IBIT-2`. A rebuy worth under 1% of the portfolio that closes within 5 days of the last exit is merged into the earlier position.
 - **Option contract:** its own position, listed under its underlying stock. An expiry closes it at zero.
+- **Option id:** `<ticker>-<expiry>-<C|P>-<strike>`, e.g. `ABC-2026-01-16-C-15.5`. Trailing zeros are dropped from the strike (`C-16`). Buying the same contract again after closing it adds `-2`.
+- **Option price:** the premium per share as quoted (the export's unit price / 100). An open contract is valued at its last trade price.
 - **Currency:** convert every row to CAD at that day's USD/CAD close.
+- **Position currency:** the currency of the listing whose prices are charted. A trade settled in the other currency has its `price` converted at that day's close, so markers sit on the chart.
+- **Dividends** count on the payment date and belong to the latest position in that ticker. Withholding tax rows name no ticker: they belong to the dividend with the same date and currency.
 - **Position return:** (sale proceeds + dividends - withholding tax + current value - cost) / cost.
-- **Portfolio headline return:** profit / starting deposit. **Chart:** time-weighted daily, cash included.
+- **Portfolio headline return:** profit / starting deposit. **Chart:** time-weighted daily, cash included. A deposit or withdrawal counts at the start of its day. The two can differ slightly, so the site labels each.
+- **Dates:** a row dated on a day with no market close (weekend, holiday) is valued at the last close before it. `as_of` is the latest day, no later than the export date, on which every open holding and the benchmark have a close.
 - **Deposits:** only those named in the private settings. Subscription deposits and their fees are excluded from deposits, cash and returns.
-- **Benchmark:** ZSP total return. For a position, over the same dates.
-- **Hidden tickers** (`hidden_tickers` in the journal): counted in portfolio totals, not listed anywhere else.
+- **Benchmark:** ZSP total return (dividends reinvested), from the close on the first day to the close on the last. For a position, over the same dates.
+- **Hidden tickers** (`hidden_tickers` in the journal): counted in portfolio totals, not listed anywhere else. `hidden_trade_count` is the number of hidden positions.
+- **Missing rationale:** counted per trade key, not per fill. An expiry is not a decision and never counts.
 - CDRs (NVDA, LLY) use the CDR's own price, not the US stock's.
 - No price history for a ticker: `price_source` is `"trades"` and the chart uses the trade prices only.
 
@@ -23,7 +29,7 @@
   "portfolio": {
     "return_pct", "benchmark_return_pct",
     "series": [{"date", "portfolio_pct", "benchmark_pct"}],
-    "cash_weight_pct", "commentary": text|null, "missing_rationale_count", "hidden_trade_count"
+    "commentary": text|null, "missing_rationale_count", "hidden_trade_count"
   },
   "positions": [{
     "id", "ticker", "name", "kind": "stock"|"etf"|"option",
@@ -34,7 +40,7 @@
     "currency": "CAD"|"USD",
     "prices": [{"date", "close"}],
     "trades": [{"key", "date", "side": "BUY"|"SELL"|"EXPIRED", "price",
-                "portfolio_weight_pct", "decision_id": id|null}],
+                "portfolio_weight_pct": number|null, "decision_id": id|null}],
     "evaluation": {"result", "decision", "exit_condition_triggered", "text"}|null
   }],
   "theses": {ticker: [{"date", "text", "catalysts": text|null, "exit_conditions": [text], "entry_conditions": [text]}]},
@@ -42,10 +48,12 @@
 }
 ```
 
+`portfolio_weight_pct` is the trade's value as a share of the whole portfolio at that day's close (null for an expiry). `positions` is sorted by `opened`, `trades` and `decisions` by date. `decisions[].tickers` holds stock tickers (an option gives its underlying). A decision's trades are the ones carrying its `decision_id`.
+
 ## `journal.yaml`
-- `theses.<ticker>[]`: `date`, `text`, `catalysts`, `exit_conditions`, `entry_conditions` (optional), `needs_review`. Anything with `needs_review: true` must not be published. The build leaves it out and lists it in the console.
+- `theses.<ticker>[]`: `date`, `text`, `catalysts`, `exit_conditions`, `entry_conditions` (optional), `needs_review`. Anything with `needs_review: true` must not be published. The build leaves it out and lists it in the console. The same flag works on decisions and evaluations.
 - `decisions[]`: `id`, `date`, `trades`, `reason`, `recorded`, `recorded_on`. One decision can cover many trades.
-- **Trade key:** `"<date> <BUY|SELL> <ticker>"`, matching every fill of that ticker on that side that day. Options use the position id in place of the ticker. A key that matches nothing, or a trade claimed by two decisions, stops the build.
+- **Trade key:** `"<date> <BUY|SELL> <ticker>"`, matching every fill of that ticker on that side that day. Options use the position id in place of the ticker, e.g. `"2026-01-05 BUY ABC-2026-01-16-C-15.5"`. A key that matches nothing, or a trade claimed by two decisions, stops the build.
 - `evaluations.<position id>`: `result` and `decision` are each `good`, `mixed` or `bad`, plus `exit_condition_triggered` and `text`.
 - `commentary`: the portfolio as a whole.
 - `hidden_tickers`, `show_options`.
