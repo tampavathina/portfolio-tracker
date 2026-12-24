@@ -3,10 +3,11 @@
 `build.py` reads the private export and settings, `journal.yaml` and daily prices, and writes `site/data.json`. The site reads only `data.json`.
 
 ## Rules
-- Percentages are numbers in percent (`12.5` means 12.5%), rounded to 2 decimals. Dates are `YYYY-MM-DD`.
-- `data.json` never holds a share count, cash amount, deposit figure or portfolio value. Per-share market prices are fine. There is no field for uninvested money: the site shows it as 100 minus the open weights.
+- Percentages are numbers in percent (`12.5` means 12.5%), rounded to 2 decimals. Open weights and the daily series are whole percents. Dates are `YYYY-MM-DD`.
+- `data.json` never holds a share count, cash amount, deposit figure or portfolio value. Per-share market prices are fine. There is no field for uninvested money: the site shows it, together with open options, as 100 minus the open weights.
+- **No trade sizes.** Many trades are whole numbers of shares, and option contracts always are. A price plus an exact weight, or a fine-grained daily series, lets a stranger work out the portfolio's value. That is why trades carry no weight, and why open weights and the series are whole percents.
 - **Position:** first buy to zero shares. A later buy starts a new one: `IBIT-1`, `IBIT-2`. A rebuy worth under 1% of the portfolio that closes within 10 days of the last exit is merged into the earlier position.
-- **Option contract:** its own position, listed under its underlying stock. An expiry closes it at zero.
+- **Option contract:** its own position, listed under its underlying stock. An expiry closes it at zero. Its weight is always null.
 - **Option id:** `<ticker>-<expiry>-<C|P>-<strike>`, e.g. `ABC-2026-01-16-C-15.5`. Trailing zeros are dropped from the strike (`C-16`). Buying the same contract again after closing it adds `-2`.
 - **Option price:** the premium per share as quoted (the export's unit price / 100). An open contract is valued at its last trade price.
 - **Currency:** convert every row to CAD at that day's USD/CAD close.
@@ -20,7 +21,7 @@
 - **Hidden tickers** (`hidden_tickers` in the journal): counted in portfolio totals, not listed anywhere else. `hidden_trade_count` is the number of hidden positions.
 - **Missing rationale:** counted per trade key, not per fill. An expiry is not a decision and never counts.
 - CDRs (NVDA, LLY) use the CDR's own price, not the US stock's.
-- No price history for a ticker: `price_source` is `"trades"` and the chart uses the trade prices only.
+- No price history for a ticker: `price_source` is `"trades"` and the chart uses the trade prices only. If prices exist but don't match the trades (a stock split, for example), the build stops.
 
 ## `site/data.json`
 ```
@@ -39,8 +40,7 @@
     "price_source": "market"|"trades"|"last_trade",
     "currency": "CAD"|"USD",
     "prices": [{"date", "close"}],
-    "trades": [{"key", "date", "side": "BUY"|"SELL"|"EXPIRED", "price",
-                "portfolio_weight_pct": number|null, "decision_id": id|null}],
+    "trades": [{"key", "date", "side": "BUY"|"SELL"|"EXPIRED", "price", "decision_id": id|null}],
     "evaluation": {"result", "decision", "exit_condition_triggered", "text"}|null
   }],
   "theses": {ticker: [{"date", "text", "catalysts": text|null, "exit_conditions": [text], "entry_conditions": [text]}]},
@@ -48,7 +48,7 @@
 }
 ```
 
-`portfolio_weight_pct` is the trade's value as a share of the whole portfolio at that day's close (null for an expiry). `positions` is sorted by `opened`, `trades` and `decisions` by date. `decisions[].tickers` holds stock tickers (an option gives its underlying). A decision's trades are the ones carrying its `decision_id`.
+`positions` is sorted by `opened`, `trades` and `decisions` by date. `decisions[].tickers` holds stock tickers (an option gives its underlying). A decision's trades are the ones carrying its `decision_id`.
 
 ## `journal.yaml`
 - `theses.<ticker>[]`: `date`, `text`, `catalysts`, `exit_conditions`, `entry_conditions` (optional), `needs_review`. Anything with `needs_review: true` must not be published. The build leaves it out and lists it in the console. The same flag works on decisions and evaluations.

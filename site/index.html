@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Real trades and the reasoning behind them, in percentages only.">
+  <title>Portfolio Tracker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231d56c4'/%3E%3Cpath d='M3 11l3-4 3 2 4-5' fill='none' stroke='white' stroke-width='1.8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" id="skip-link" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <a class="site-name" href="#/">Portfolio Tracker</a>
+    <nav aria-label="Main">
+      <a href="#/" data-nav="portfolio">Portfolio</a>
+      <a href="#/journal" data-nav="journal">Journal</a>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <p class="status-message">Loading the trade record…</p>
+    <noscript><p class="status-message">This site needs JavaScript to draw its charts and journal.</p></noscript>
+  </main>
+
+  <footer class="footer">
+    <p><strong>Not investment advice.</strong> This is a record of one person’s own trades.</p>
+    <p id="as-of"></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

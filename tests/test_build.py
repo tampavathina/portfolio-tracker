@@ -147,6 +147,12 @@ class DepositsAndTax(unittest.TestCase):
             b.assign_tax_tickers(rows)
 
 
+class OtherFees(unittest.TestCase):
+    def test_a_fee_that_is_not_the_subscription_stops_the_build(self):
+        with self.assertRaisesRegex(b.BuildError, "not the subscription fee"):
+            run(rows=b.sort_rows(sample_rows() + [money(D3, "Fee", -3)]))
+
+
 class Positions(unittest.TestCase):
     def split(self, rows, portfolio_value=1000):
         positions = b.merge_dust(b.split_positions(rows), dict.fromkeys(DAYS, portfolio_value), FX)
@@ -176,6 +182,17 @@ class Positions(unittest.TestCase):
         still_open = [trade(D3, "BUY", "ABC", 0.5, 10)]
         for rebuy in (larger, slower, still_open):
             self.assertEqual(len(self.split(first + rebuy)), 2)
+
+    def test_selling_out_and_rebuying_on_one_day(self):
+        rows = b.sort_rows([trade(D1, "BUY", "ABC", 5, 10), trade(D2, "BUY", "ABC", 5, 10, clock="10:30:00"),
+                            trade(D2, "SELL", "ABC", 5, 10, clock="9:30:00")])
+        self.assertEqual([(p["id"], p["closed"]) for p in self.split(rows)], [("ABC-1", D2), ("ABC-2", None)])
+
+    def test_option_sold_in_part_and_the_rest_expires(self):
+        rows = [trade(D1, "BUY", CALL, 4, 10), trade(D2, "SELL", CALL, 1, 20), expiry(D5, CALL, 3)]
+        position = self.split(rows)[0]
+        self.assertEqual(position["closed"], D5)
+        self.assertAlmostEqual(b.position_return(position, 0, FX), -0.5)  # cost 40, sales 20
 
     def test_buying_the_same_contract_again_adds_2(self):
         rows = [trade(D1, "BUY", CALL, 1, 1), trade(D1, "SELL", CALL, 1, 1), trade(D2, "BUY", CALL, 1, 1)]
@@ -231,16 +248,15 @@ class PortfolioReturn(unittest.TestCase):
         # Day 5: XYZ 240, ABC 120, HID lost 10 and the call lost 10 USD, cash 590 + 135. Total 1085.
         data, _ = run()
         series = [point["portfolio_pct"] for point in data["portfolio"]["series"]]
-        self.assertEqual(series[:2], [0.0, 0.91])           # 1110 / 1100
-        self.assertEqual(series[-1], -1.36)                 # 1085 / 1100
+        self.assertEqual(series[:2], [0, 1])   # 1110 / 1100 is +0.91%, shown as a whole percent
+        self.assertEqual(series[-1], -1)       # 1085 / 1100 is -1.36%
         self.assertEqual(data["portfolio"]["return_pct"], -1.5)  # (1085 - 1100) / 1000
         self.assertEqual(data["portfolio"]["benchmark_return_pct"], 4.0)
         found = positions_by_id(data)
         self.assertEqual(found["XYZ-1"]["return_pct"], 20.0)
-        self.assertEqual(found["XYZ-1"]["weight_pct"], 22.12)    # 240 / 1085
+        self.assertEqual(found["XYZ-1"]["weight_pct"], 22)       # 240 / 1085 is 22.12%
         self.assertEqual(found["XYZ-1"]["kind"], "etf")
         self.assertEqual(found["ABC-1"]["return_pct"], -20.0)
-        self.assertEqual(found["ABC-1"]["trades"][0]["portfolio_weight_pct"], 15.0)
 
     def test_subscription_money_changes_nothing(self):
         without = [row for row in sample_rows() if row["type"] != "Fee" and abs(row["cash"]) != 7]
@@ -269,6 +285,17 @@ class Prices(unittest.TestCase):
         prices = history([10, 20], days=[D5, "2025-03-10"])
         self.assertTrue(b.prices_match_trades(prices, [trade("2025-03-08", "BUY", "ABC", 1, 20)], FX))
         self.assertFalse(b.prices_match_trades(prices, [trade("2025-03-08", "BUY", "ABC", 1, 15)], FX))
+
+    def test_the_listing_that_matches_the_trades_is_chosen(self):
+        american, canadian = history([90] * 5, "USD"), history([10] * 5)
+        trades = [trade(D1, "BUY", "ABC", 1, 10)]
+        self.assertIs(b.choose_history("ABC", [american, canadian], trades, FX), canadian)
+        self.assertIsNone(b.choose_history("ABC", [], trades, FX))
+
+    def test_a_stock_split_stops_the_build(self):
+        # Bought at 10. After a 2-for-1 split, the price source shows that day as 5.
+        with self.assertRaisesRegex(b.BuildError, "ABC: market prices exist but don't match"):
+            b.choose_history("ABC", [history([5] * 5)], [trade(D1, "BUY", "ABC", 1, 10)], FX)
 
     def chart(self, downloaded_at):
         # 1741305600 is 2025-03-07 00:00 UTC. 1749164400 is 2025-06-05 23:00 UTC, midnight on the 6th in London.
@@ -367,6 +394,20 @@ class PublicOutput(unittest.TestCase):
         private = re.compile("quantity|shares|cash|deposit|amount|cost|value|dollar|account|currency_rate", re.I)
         self.assertEqual([name for name in names(data) if private.search(name)], [])
         json.dumps(data, allow_nan=False)
+
+    def test_nothing_shows_the_size_of_a_trade(self):
+        # A price plus an exact weight would let someone work out the portfolio's value.
+        # Without the expiry row the contract is still open, so its weight is checked too.
+        still_open = [row for row in sample_rows() if row["type"] != "OptionExpiry"]
+        for rows in (sample_rows(), still_open):
+            data, _ = run(rows=rows)
+            self.assertIsNone(positions_by_id(data)[CALL_ID]["weight_pct"])
+            for position in data["positions"]:
+                self.assertIn(type(position["weight_pct"]), (int, type(None)))
+                for fill in position["trades"]:
+                    self.assertEqual(set(fill), {"key", "date", "side", "price", "decision_id"})
+            for point in data["portfolio"]["series"]:
+                self.assertEqual((type(point["portfolio_pct"]), type(point["benchmark_pct"])), (int, int))
 
 
 if __name__ == "__main__":

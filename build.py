@@ -27,7 +27,8 @@ PRIVATE = REPO.parent / "portfolio-tracker-private"
 
 BENCHMARK = "ZSP"
 FX_SYMBOL = "CAD=X"  # Canadian dollars per US dollar
-# Yahoo symbols for tickers that trade in Canada. Any other ticker is tried as a plain US symbol.
+# Yahoo symbols for tickers that trade in Canada. Any other ticker is tried as a plain US symbol,
+# then on the two Canadian exchanges, until one matches the trade prices.
 YAHOO_SYMBOLS = {"ZCN": "ZCN.TO", "ZSP": "ZSP.TO", "QQC": "QQC.TO",
                  "NVDA": "NVDA.TO", "LLY": "LLY.TO", "IBIT": "IBIT.NE"}
 DISPLAY_NAMES = {
@@ -54,6 +55,11 @@ class BuildError(Exception):
 
 def pct(fraction):
     return round(fraction * 100, 2) + 0.0  # + 0.0 turns -0.0 into 0.0
+
+
+def whole_pct(fraction):
+    """For weights and the daily chart, where finer figures would let someone work out trade sizes."""
+    return round(fraction * 100)
 
 
 def shift(day, days):
@@ -170,6 +176,8 @@ def classify_deposits(rows, settings):
     kept = []
     for row in rows:
         if row["type"] == "Fee":
+            if row["cash"] != -float(settings["subscription_eft_amount"]):
+                raise BuildError(f"The fee dated {row['date']} is not the subscription fee. Should it count as a cost?")
             row = {**row, "type": "Subscription"}
         if row["type"] == "MoneyMovement":
             key = (row["date"], row["cash"])
@@ -278,6 +286,18 @@ def prices_match_trades(history, trades, fx):
     return True
 
 
+def choose_history(ticker, histories, trades, fx):
+    """The listing whose prices match the trades, or None if there are no prices at all."""
+    for history in histories:
+        if prices_match_trades(history, trades, fx):
+            return history
+    if histories:
+        # Quietly switching to trade prices would change the portfolio's return, so ask instead.
+        raise BuildError(f"{ticker}: market prices exist but don't match the trade prices. A stock split since "
+                         "the trades is the likeliest cause, because Yahoo rescales its older prices.")
+    return None
+
+
 def convert_price(price, from_currency, to_currency, day, fx):
     if from_currency == to_currency:
         return price
@@ -295,12 +315,12 @@ def load_prices(rows, first_day):
     market, fallbacks = {}, []
     stock_trades = [row for row in rows if row["type"] == "Trade" and not row["option"]]
     for ticker in sorted({row["ticker"] for row in stock_trades}):
-        symbol = YAHOO_SYMBOLS.get(ticker, ticker)
-        chart = download(symbol, from_day)
-        history = parse_chart(chart) if chart else None
-        currency = "CAD" if symbol.endswith((".TO", ".NE")) else "USD"
         trades = [row for row in stock_trades if row["ticker"] == ticker]
-        if history and history["currency"] == currency and prices_match_trades(history, trades, fx):
+        symbols = [YAHOO_SYMBOLS[ticker]] if ticker in YAHOO_SYMBOLS else [ticker, ticker + ".TO", ticker + ".NE"]
+        charts = (download(symbol, from_day) for symbol in symbols)
+        histories = [parse_chart(chart) for chart in charts if chart]
+        history = choose_history(ticker, histories, trades, fx)
+        if history:
             market[ticker] = history
         else:
             fallbacks.append(ticker)
@@ -488,16 +508,15 @@ def trade_key(position, fill):
     return f"{fill['date']} {side} {name}"
 
 
-def describe_trade(position, fill, currency, values, claimed, fx):
-    """One entry of a position's `trades` list."""
+def describe_trade(position, fill, currency, claimed, fx):
+    """One entry of a position's `trades` list. It never says how big the trade was."""
     key = trade_key(position, fill)
     if fill["type"] == "OptionExpiry":
         return {"key": key, "date": fill["date"], "side": "EXPIRED", "price": 0,
-                "portfolio_weight_pct": None, "decision_id": None}
+                "decision_id": None}
     price = convert_price(fill["unit_price"], fill["currency"], currency, fill["date"], fx)
     return {"key": key, "date": fill["date"], "side": fill["sub_type"],
             "price": round(price / 100, 4) if position["option"] else round(price, 2),
-            "portfolio_weight_pct": pct(cash_in_cad(fill, fx) / close_on(values, fill["date"])),
             "decision_id": claimed.get(key)}
 
 
@@ -527,13 +546,13 @@ def describe_position(position, as_of, market, fx, benchmark, values, claimed, e
         "underlying": position["ticker"] if option else None, "option": option,
         "status": "closed" if closed else "open", "opened": position["opened"], "closed": closed,
         "days_held": days_between(position["opened"], end),
-        "weight_pct": None if closed else pct(value / values[as_of]),
+        "weight_pct": None if closed or option else whole_pct(value / values[as_of]),
         "return_pct": pct(position_return(position, value, fx)),
         "benchmark_return_pct": pct(close_on(adjusted, end) / close_on(adjusted, position["opened"]) - 1),
         "price_source": source, "currency": currency,
         "prices": [{"date": day, "close": round(close, 2)}
                    for day, close in (history["closes"] if history else {}).items() if first <= day <= last],
-        "trades": [describe_trade(position, fill, currency, values, claimed, fx) for fill in position["fills"]],
+        "trades": [describe_trade(position, fill, currency, claimed, fx) for fill in position["fills"]],
         "evaluation": evaluations.get(position["id"]),
     }
 
@@ -755,7 +774,8 @@ def build(rows, settings, journal, market, fx, benchmark, export_date):
         "portfolio": {
             "return_pct": pct(headline_return(values[as_of], flows, starting_deposit)),
             "benchmark_return_pct": pct(benchmark_return[as_of]),
-            "series": [{"date": day, "portfolio_pct": pct(portfolio[day]), "benchmark_pct": pct(benchmark_return[day])}
+            "series": [{"date": day, "portfolio_pct": whole_pct(portfolio[day]),
+                        "benchmark_pct": whole_pct(benchmark_return[day])}
                        for day in calendar],
             "commentary": text_field("journal", journal, "commentary"),
             "missing_rationale_count": sum(key not in claimed for key in listed_keys),
@@ -768,7 +788,7 @@ def build(rows, settings, journal, market, fx, benchmark, export_date):
     }
     check_nothing_hidden(data, hidden)
     facts = {"held_back": [where for ticker, where in held_back if ticker not in hidden],
-             "too_new": too_new,
+             "too_new": too_new, "days_behind": days_between(as_of, export_date),
              "options_left_out": 0 if journal["show_options"] else sum(
                  bool(position["option"]) and position["ticker"] not in hidden for position in positions)}
     return data, facts
@@ -784,6 +804,8 @@ def print_summary(data, facts, fallbacks):
     print(f"Trades with no rationale: {portfolio['missing_rationale_count']}")
     print("Held back: " + (", ".join(facts["held_back"]) or "nothing"))
     print("No market prices, using trade prices: " + (", ".join(fallbacks) or "none"))
+    if facts["days_behind"] > 5:
+        print(f"WARNING: prices stop {facts['days_behind']} days before the export. Is a holding halted or delisted?")
     if facts["options_left_out"]:
         print(f"Options are switched off: {facts['options_left_out']} left out of the list but still in the totals")
     if facts["too_new"]:

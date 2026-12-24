@@ -20,9 +20,9 @@ def walk(start, drift, vol):
     return out
 
 
-def trade(key_name, day, side, price, weight, decision=None):
+def trade(key_name, day, side, price, decision=None):
     return {"key": f"{day} {side} {key_name}", "date": day, "side": side, "price": price,
-            "portfolio_weight_pct": weight, "decision_id": decision}
+            "decision_id": decision}
 
 
 def position(pid, ticker, name, kind, opened, closed, ret, bench, trades, prices=None, weight=None,
@@ -39,33 +39,33 @@ def position(pid, ticker, name, kind, opened, closed, ret, bench, trades, prices
 
 acme, wdgt, idx = walk(20, .003, .03), walk(80, -.002, .025), walk(50, .0006, .008)
 total, bench = walk(100, .0008, .009), walk(100, .0006, .007)
-fills = [trade("ACME", d, s, acme[d], w, i) for d, s, w, i in [
-    ("2025-01-07", "BUY", 8.1, "acme-start"), ("2025-01-07", "BUY", 4.2, "acme-start"),
-    ("2025-02-11", "BUY", 6.0, None), ("2025-04-02", "SELL", 5.5, "april-shuffle"), ("2025-05-20", "BUY", 3.3, None)]]
+fills = [trade("ACME", d, s, acme[d], i) for d, s, i in [
+    ("2025-01-07", "BUY", "acme-start"), ("2025-01-07", "BUY", "acme-start"),
+    ("2025-02-11", "BUY", None), ("2025-04-02", "SELL", "april-shuffle"), ("2025-05-20", "BUY", None)]]
 data = {
     "as_of": str(END),
     "portfolio": {
         "return_pct": 7.41, "benchmark_return_pct": round(bench[str(END)] - 100, 2),
-        "series": [{"date": d, "portfolio_pct": round(total[d] - 100, 2), "benchmark_pct": round(bench[d] - 100, 2)}
+        "series": [{"date": d, "portfolio_pct": round(total[d] - 100), "benchmark_pct": round(bench[d] - 100)}
                    for d in total],
         "commentary": None, "missing_rationale_count": 6, "hidden_trade_count": 2},
     "positions": [
         position("INDX-1", "INDX", "Sample Broad Market ETF", "etf", "2025-01-06", None, 3.2, 4.1,
-                 [trade("INDX", "2025-01-06", "BUY", idx["2025-01-06"], 40.0)], idx, 38.4, currency="CAD"),
-        position("ACME-1", "ACME", "Acme Rockets Inc.", "stock", "2025-01-07", None, 24.6, 4.0, fills, acme, 27.3),
+                 [trade("INDX", "2025-01-06", "BUY", idx["2025-01-06"])], idx, 38, currency="CAD"),
+        position("ACME-1", "ACME", "Acme Rockets Inc.", "stock", "2025-01-07", None, 24.6, 4.0, fills, acme, 27),
         position("WDGT-1", "WDGT", "Widget Makers Corp", "stock", "2025-02-03", "2025-04-02", -11.8, 1.3, [
-            trade("WDGT", "2025-02-03", "BUY", wdgt["2025-02-03"], 10.0, "wdgt-start"),
-            trade("WDGT", "2025-04-02", "SELL", wdgt["2025-04-02"], 8.9, "april-shuffle")], wdgt,
+            trade("WDGT", "2025-02-03", "BUY", wdgt["2025-02-03"], "wdgt-start"),
+            trade("WDGT", "2025-04-02", "SELL", wdgt["2025-04-02"], "april-shuffle")], wdgt,
             evaluation={"result": "bad", "decision": "mixed", "exit_condition_triggered": "Margins shrink two quarters running",
                         "text": "Invented evaluation text for layout. The exit rule was followed, but late."}),
         position("ACME-2025-03-21-C-22.5", "ACME", "Acme Rockets Inc.", "option", "2025-03-10", "2025-03-21", -100.0, .4, [
-            trade("ACME-2025-03-21-C-22.5", "2025-03-10", "BUY", .06, .5),
-            trade("ACME-2025-03-21-C-22.5", "2025-03-21", "EXPIRED", 0, None)],
+            trade("ACME-2025-03-21-C-22.5", "2025-03-10", "BUY", .06),
+            trade("ACME-2025-03-21-C-22.5", "2025-03-21", "EXPIRED", 0)],
             option={"type": "call", "strike": 22.5, "expiry": "2025-03-21"}, source="trades"),
         position("WDGT-2", "WDGT", "Widget Makers Corp", "stock", "2025-05-05", "2025-05-05", 0.0, 0.0, [
-            trade("WDGT", "2025-05-05", "BUY", 71.2, 4.0), trade("WDGT", "2025-05-05", "SELL", 71.2, 4.0)], source="trades"),
+            trade("WDGT", "2025-05-05", "BUY", 71.2), trade("WDGT", "2025-05-05", "SELL", 71.2)], source="trades"),
         position("ACME-2025-09-19-P-18", "ACME", "Acme Rockets Inc.", "option", "2025-06-02", None, 50.0, .9, [
-            trade("ACME-2025-09-19-P-18", "2025-06-02", "BUY", .4, 1.1, "acme-put")], weight=1.6,
+            trade("ACME-2025-09-19-P-18", "2025-06-02", "BUY", .4, "acme-put")],
             option={"type": "put", "strike": 18, "expiry": "2025-09-19"}, source="last_trade")],
     "theses": {"ACME": [
         {"date": "2025-01-06", "text": "Invented thesis, version one. Rockets sell.\n\nA second paragraph for layout.",
