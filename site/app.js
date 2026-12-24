@@ -223,6 +223,9 @@ function thesisBlock(thesis, { showExits = true } = {}) {
     showExits ? conditionList("Exit conditions", thesis.exit_conditions) : null);
 }
 
+const DECISION_MEANING = "Was it sound, given what I knew then?";
+const RESULT_MEANING = "How did it turn out?";
+
 const VERDICT_MARKS = { good: "✓", mixed: "≈", bad: "✕" };
 
 function verdict(word) {
@@ -542,7 +545,10 @@ function portfolioScreen() {
       headline(data.portfolio),
       performanceSection(data.portfolio),
       section("Holdings", open.length ? holdingsTable(open) : h("p", {}, "Nothing is held right now.")),
-      section("Closed trades", closed.length ? closedTable(closed) : h("p", {}, "No trades have been closed yet.")),
+      section("Closed trades", closed.length
+        ? [h("p", { class: "explain" }, h("strong", {}, "Decision: "), DECISION_MEANING, " ", h("strong", {}, "Result: "), RESULT_MEANING),
+          closedTable(closed)]
+        : h("p", {}, "No trades have been closed yet.")),
       section("Commentary", data.portfolio.commentary
         ? journalText(data.portfolio.commentary)
         : h("p", { class: "quiet" }, "No overall commentary has been written yet.")),
@@ -688,11 +694,12 @@ function closedTable(closed) {
     { title: "Trade", className: "col-name", cell: holdingName },
     { title: "Closed", className: "col-date", cell: (row) => row.closed },
     { title: "Days held", className: "number col-days", cell: (row) => String(row.days_held) },
-    { title: "Return", className: "number col-return", cell: (row) => change(row.return_pct) },
-    { title: "vs ZSP", className: "number col-versus", cell: (row) => change(versusBenchmark(row), " pts") },
-    { title: "Result", className: "col-result", span: (row) => (row.evaluation ? null : 2),
-      cell: (row) => (row.evaluation ? verdict(row.evaluation.result) : missingNote()) },
-    { title: "Decision", className: "col-decision", cell: (row) => (row.evaluation ? verdict(row.evaluation.decision) : null) },
+    { title: "Decision", className: "col-decision", span: (row) => (row.evaluation ? null : 2),
+      cell: (row) => (row.evaluation ? verdict(row.evaluation.decision) : missingNote()) },
+    { title: "Result", className: "col-result", cell: (row) => (row.evaluation ? verdict(row.evaluation.result) : null) },
+    // Plain, not green or red: making money doesn't make it a good decision.
+    { title: "Return", className: "number col-return", cell: (row) => signed(row.return_pct) },
+    { title: "vs ZSP", className: "number col-versus", cell: (row) => signed(versusBenchmark(row), " pts") },
   ], rows, "closed");
 }
 
@@ -778,6 +785,7 @@ function datesHeld({ opened, closed }) {
 function tripFigures(position) {
   const isOpen = position.status === "open";
   return h("dl", { class: "figures" },
+    isOpen ? null : figure("Decision", verdict(position.evaluation?.decision)),
     figure(isOpen ? "Return so far" : "Return", change(position.return_pct)),
     figure("ZSP, same dates", signed(position.benchmark_return_pct)),
     figure("Versus ZSP", change(versusBenchmark(position), " pts")),
@@ -936,15 +944,17 @@ function evaluation(position, thesis) {
   return h("div", {},
     h("p", { class: "explain" }, "Scored separately, because a bad decision can still make money and a good one can lose it."),
     h("div", { class: "scores" },
+      h("div", { class: "decision" },
+        h("h3", {}, "Decision"),
+        h("p", { class: "explain" }, DECISION_MEANING),
+        h("p", { class: "score" }, scored ? verdict(scored.decision) : noVerdict),
+        h("p", {}, "Thesis: ", thesis ? `dated ${thesis.date}` : missingNote()),
+        h("p", {}, "Exit rule: ", scored?.exit_condition_triggered || "none recorded as triggered")),
       h("div", {},
         h("h3", {}, "Result"),
-        h("p", { class: "score" }, scored ? verdict(scored.result) : noVerdict),
-        h("p", {}, change(position.return_pct), " return, ", change(versusBenchmark(position), " pts"), " versus ZSP")),
-      h("div", {},
-        h("h3", {}, "Decision"),
-        h("p", { class: "score" }, scored ? verdict(scored.decision) : noVerdict.cloneNode(true)),
-        h("p", {}, "Thesis: ", thesis ? `dated ${thesis.date}` : missingNote()),
-        h("p", {}, "Exit rule: ", scored?.exit_condition_triggered || "none recorded as triggered"))),
+        h("p", { class: "explain" }, RESULT_MEANING),
+        h("p", { class: "score" }, scored ? verdict(scored.result) : noVerdict.cloneNode(true)),
+        h("p", {}, change(position.return_pct), " return, ", change(versusBenchmark(position), " pts"), " versus ZSP"))),
     scored?.text ? h("div", { class: "reason" }, journalText(scored.text)) : null);
 }
 

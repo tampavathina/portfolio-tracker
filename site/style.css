@@ -203,7 +203,9 @@ th:last-child, td:last-child { padding-right: 0; }
 .verdict.bad { color: var(--loss); }
 .verdict.mixed { color: var(--notice); }
 .closed .missing { white-space: nowrap; }
-.closed .col-result { padding-left: 12px; }
+.explain + table { margin-top: 16px; }
+.closed td.col-decision, .closed th.col-decision { padding-left: 24px; }
+.closed .col-decision .verdict { font-weight: 700; }
 .notes li { padding: 3px 0; max-width: 68ch; }
 
 
@@ -260,7 +262,8 @@ th:last-child, td:last-child { padding-right: 0; }
 .scores { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin: 16px 0; }
 .scores > div { padding-top: 12px; border-top: 2px solid var(--ink); }
 .score { margin: 2px 0 6px; font-size: 22px; }
-.score .missing, .score .quiet { font-size: 16px; }
+.decision .score { font-size: 28px; font-weight: 700; }
+.score .missing, .score .quiet, .figure .missing { font-size: 16px; font-weight: 400; }
 
 .options-part { margin-top: 72px; padding-top: 28px; border-top: 2px solid var(--ink); }
 .options-part > h2 { font-size: 26px; letter-spacing: -0.01em; }
@@ -316,7 +319,13 @@ th:last-child, td:last-child { padding-right: 0; }
   .holdings .col-name, .holdings .col-wide, .closed .col-name { grid-column: 1 / -1; width: auto; }
   .holdings .col-weight, .holdings .col-return, .holdings .col-versus { width: auto; }
   .holdings td:not(.col-wide)::before, .closed td::before { content: attr(data-label); display: block; color: var(--ink-soft); font-size: 12px; line-height: 1.4; }
+  .closed td.col-decision { padding-left: 0; }
   .closed td[colspan] { grid-column: span 2; }
+  /* The verdicts come first on a card, then the dates and returns. */
+  .closed .col-decision, .closed .col-result { order: 1; }
+  .closed .col-date { order: 2; }
+  .closed .col-return, .closed .col-versus { order: 3; }
+  .closed .col-days { order: 4; }
   .holdings td:empty { display: none; }
   .clip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
 }
