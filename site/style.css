@@ -1,6 +1,7 @@
 /*
   Layout idea: yellow highlighter means "a reason was written down". It marks the trades under
-  the chart and the edge of every reason, and nothing else on the site is yellow.
+  the chart and the edge of every reason, and nothing else on the site is yellow. The front page
+  opens on solid blue, with fine lines filling the gap between the portfolio and its benchmark.
   Facts are set in Archivo; words from the journal are in Literata.
 */
 
@@ -16,13 +17,13 @@
   --rule: #cbd6e6;
   --rule-strong: #8c9dbc;
   --tint: #dbe4f0;
-  --accent: #1f3fe0;
+  --accent: #1f35c7;
+  --block: #1f35c7;
   --benchmark: #6b7893;
   --gain: #076442;
   --loss: #b0261e;
   --notice: #744b00;
-  --mark: #ffd43a;
-  --mark-edge: #111f45;
+  --mark: #e6cf86;
 
   --sans: Archivo, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   --words: Literata, Charter, "Iowan Old Style", Cambria, Georgia, serif;
@@ -39,12 +40,13 @@
     --rule: #28375f;
     --rule-strong: #566892;
     --tint: #18244a;
-    --accent: #86a4ff;
+    --accent: #8ea6ff;
+    --block: #2f47d6;
     --benchmark: #8a98b6;
     --gain: #66d6a4;
     --loss: #ff9d92;
     --notice: #edc27a;
-    --mark-edge: #ffd43a;
+    --mark: #d9c27c;
   }
 }
 
@@ -114,20 +116,67 @@ main > h1 + p { margin-top: 12px; }
 .section.beside .section-title { padding-right: 24px; }
 
 
-/* Opening */
+/* Front page. One field of solid blue holds the opening and the chart. */
 
-.opening { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px 64px; align-items: end; }
-.tagline { max-width: 13ch; }
-.headline-figures { display: grid; grid-template-columns: auto auto; gap: 14px 36px; }
-.hero { grid-column: 1 / -1; }
-.hero dt { color: var(--ink-soft); }
-.hero dd { font-size: 72px; font-weight: 750; font-stretch: 110%; line-height: 1; letter-spacing: -0.045em; }
+.field {
+  --page: #1f35c7;
+  --raised: #15268f;
+  --ink: #ffffff;
+  --ink-soft: #ccd5ff;
+  --rule: #3c52da;
+  --rule-strong: #8799f5;
+  --tint: #1a2db0;
+  --accent: #ffffff;
+  --benchmark: #a9b8ff;
+  --gain: #a6f0cd;
+  --mark: #eedb94;
+  --mark-edge: #eedb94;
+  margin-top: -2px;
+  padding: 36px 0 72px;
+  color: var(--ink);
+}
+/* Colour to both edges of the window without making the page wider than it. */
+.field, body:has(.field) .masthead { background: #1f35c7; box-shadow: 0 0 0 100vmax #1f35c7; clip-path: inset(0 -100vmax 1px); }
+body:has(.field) .masthead { --ink: #ffffff; --ink-soft: #ccd5ff; --accent: #ffffff; padding-bottom: 16px; }
+body:has(.field) main { padding-top: 0; }
+
+.opening { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 40px 88px; align-items: start; }
+.tagline { font-size: 78px; font-weight: 800; line-height: 0.96; letter-spacing: -0.04em; }
+.commentary h2 { font-size: 16px; font-stretch: 100%; letter-spacing: 0; }
+.commentary .words { margin-top: 14px; font-size: 24px; line-height: 1.52; }
+.commentary .words > * + * { margin-top: 30px; }
+@media (min-width: 761px) and (min-height: 660px) {
+  .pinned { position: sticky; top: 36px; }
+  .commentary { padding-bottom: 22vh; }
+}
+/* The paragraph being read is brightest. Browsers without scroll timelines show them all at full strength. */
+@supports (animation-timeline: view()) {
+  @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+    .commentary .words > * { animation: read linear both; animation-timeline: view(); }
+    .commentary .words > :first-child { animation-name: read-first; }
+  }
+}
+@keyframes read { 0%, 12% { opacity: 0.55; } 35%, 70% { opacity: 1; } 95%, 100% { opacity: 0.55; } }
+@keyframes read-first { 0%, 70% { opacity: 1; } 95%, 100% { opacity: 0.55; } }
+
+.chart-preview { display: block; width: 100%; margin-top: 30px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.chart-preview svg { display: block; width: 100%; height: clamp(110px, 100vh - 570px, 250px); overflow: visible; }
+.chart-preview path { vector-effect: non-scaling-stroke; }
+.chart-preview span { display: inline-block; margin-top: 10px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.chart-preview:hover span { text-decoration-thickness: 2px; }
+.ribbon path { fill: none; stroke: var(--benchmark); stroke-width: 0.8; stroke-linejoin: round; opacity: 0.75; }
+
+.headline { margin-top: 32px; }
+.headline-figures { display: grid; grid-template-columns: auto auto auto; justify-content: start; gap: 14px 40px; align-items: start; }
+.hero dt { margin-bottom: 4px; color: var(--ink-soft); font-size: 14px; }
+.hero dd { font-size: 58px; font-weight: 750; font-stretch: 110%; line-height: 1; letter-spacing: -0.045em; }
 .figures { display: flex; flex-wrap: wrap; gap: 20px 56px; margin-top: 32px; }
 .figure dt { color: var(--ink-soft); font-size: 14px; }
 .figure dd { font-size: 25px; font-weight: 650; line-height: 1.25; letter-spacing: -0.015em; }
 .figure .note { color: var(--ink-soft); font-size: 13px; font-weight: 400; letter-spacing: 0; }
 .missing-count { margin-top: 14px; font-size: 14px; }
-.opening + .section { margin-top: 44px; }
+.opening + .section { margin-top: 0; scroll-margin-top: 0; padding-top: 24px; }
+.opening + .section:focus { outline: none; }
 .opening + .section .section-title { margin-bottom: 6px; }
 
 
@@ -194,6 +243,13 @@ th:last-child, td:last-child { padding-right: 0; }
 a.ticker { color: var(--ink); text-decoration-color: var(--rule-strong); }
 a.ticker:hover { color: var(--accent); text-decoration-color: currentColor; }
 .name { display: block; color: var(--ink-soft); font-size: 13px; line-height: 1.45; }
+.allocation { display: flex; gap: 3px; height: 116px; margin-bottom: 28px; }
+.allocation a { flex: 1 1 0; min-width: 3px; container-type: inline-size; background: var(--block); color: #fff; text-decoration: none; }
+.allocation a:hover { background: var(--ink); color: var(--page); }
+.block-label { display: grid; padding: 10px 12px; font-size: 14px; line-height: 1.3; }
+.block-label strong { font-size: 19px; font-weight: 750; font-stretch: 110%; letter-spacing: -0.02em; }
+@container (max-width: 74px) { .block-label { padding: 6px 4px; font-size: 11px; } .block-label strong { font-size: 12px; font-stretch: 100%; } }
+@container (max-width: 44px) { .block-label { display: none; } }
 .holdings { table-layout: fixed; }
 .holdings .col-name { width: 24%; }
 .holdings .col-weight, .holdings .col-return { width: 10%; }
@@ -215,9 +271,6 @@ a.ticker:hover { color: var(--accent); text-decoration-color: currentColor; }
 .tag { display: inline-block; padding: 0 7px; border: 1px solid var(--rule-strong); border-radius: 3px; color: var(--ink-soft); font-size: 12px; font-weight: 400; line-height: 1.55; vertical-align: 1px; }
 .tag.strong { border-color: currentColor; color: var(--notice); }
 .uninvested .ticker { font-weight: 400; }
-.weight-bar { display: block; height: 7px; margin-top: 6px; background: var(--tint); }
-.weight-bar span { display: block; height: 100%; background: var(--accent); }
-.uninvested .weight-bar span { background: var(--rule-strong); }
 .verdict { white-space: nowrap; }
 .verdict.good { color: var(--gain); }
 .verdict.bad { color: var(--loss); }
@@ -314,19 +367,23 @@ a.ticker:hover { color: var(--accent); text-decoration-color: currentColor; }
 .month > h2 { position: sticky; top: 24px; align-self: start; padding-right: 24px; }
 
 
-/* The one piece of motion: on arrival the line is drawn, then its trades are marked. */
+/* The one piece of motion: on arrival the small chart draws itself. */
 
 @media (prefers-reduced-motion: no-preference) {
-  .intro .line { stroke-dasharray: 1; animation: draw 1.4s cubic-bezier(0.6, 0, 0.2, 1) backwards; }
-  .intro .end-label, .intro .week-strip { animation: appear 0.4s 1.2s backwards; }
+  .intro { animation: draw 1.6s cubic-bezier(0.6, 0, 0.2, 1) backwards; }
 }
-@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes appear { from { opacity: 0; } }
+@keyframes draw { from { clip-path: inset(-4px 100% -4px 0); } to { clip-path: inset(-4px 0 -4px 0); } }
 
 
 @media (max-width: 760px) {
   body { padding: 0 18px; }
   h1 { font-size: 40px; }
+  .tagline { font-size: 50px; }
+  .chart-preview svg { height: 110px; }
+  .field { padding: 20px 0 52px; }
+  .allocation { height: 84px; gap: 2px; }
+  .commentary .words { font-size: 20px; }
+  .commentary .words > * + * { margin-top: 20px; }
   .site-name { font-size: 15px; font-stretch: 100%; white-space: nowrap; }
   .masthead nav { gap: 16px; font-size: 15px; }
   h2 { font-size: 23px; }
@@ -338,6 +395,7 @@ a.ticker:hover { color: var(--accent); text-decoration-color: currentColor; }
 
   .opening { grid-template-columns: minmax(0, 1fr); }
   .headline-figures, .figures { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; align-items: start; }
+  .hero { grid-column: 1 / -1; }
   .hero dd { font-size: 68px; }
 
   .entry { grid-template-columns: minmax(0, 1fr); gap: 2px; }

@@ -355,7 +355,7 @@ function linePath(points) {
  * A line chart that redraws when its width changes.
  * spec: {
  *   label, dates, series: [{ name, style, values, endLabel }], format(value), height (wide screens),
- *   intro                                    draw the line in when the chart first appears
+ *   ribbon                                   fill the gap between the first two series with fine lines
  *   details(i) -> [{ value, name, style }]   rows for the tooltip
  *   dots: [{ date, value, style }]           trades at their price
  *   lanes: [{ name, markers }]               buttons under the chart, see drawLanes
@@ -363,8 +363,7 @@ function linePath(points) {
  * }
  */
 function chart(spec) {
-  const host = h("div", { class: `chart ${spec.intro ? "intro" : ""}` });
-  if (spec.intro) setTimeout(() => host.classList.remove("intro"), 2500);
+  const host = h("div", { class: "chart" });
   let drawnWidth = 0;
   host.draw = () => {
     const width = host.clientWidth;
@@ -405,9 +404,10 @@ function drawChart(host, spec, width) {
     ticks.map((tick) => svg("text", { class: "tick", x: PLOT_LEFT - 8, y: yOf(tick) + 4, "text-anchor": "end" }, spec.format(tick))),
     dateTicks(firstDay, lastDay, xOf).map((tick) =>
       svg("text", { class: "tick", x: tick.x, y: plotBottom + 20, "text-anchor": tick.anchor || "middle" }, tick.label)),
+    spec.ribbon ? ribbon(spec.series[0].values, spec.series[1].values, spec.dates.map((date) => xOf(dayNumber(date))), yOf) : [],
     // Drawn last to first, so the first series sits on top.
     spec.series.map((series) => svg("path", {
-      class: `line ${series.style}`, pathLength: 1, d: linePath(series.values.map((value, i) => [xOf(dayNumber(spec.dates[i])), yOf(value)])),
+      class: `line ${series.style}`, d: linePath(series.values.map((value, i) => [xOf(dayNumber(spec.dates[i])), yOf(value)])),
     })).reverse(),
     showEndLabels ? endLabels(spec, xOf(lastDay) + 10, yOf) : [],
     dots.map((dot) => svg("circle", { class: `dot ${dot.style}`, r: 4.5, cx: xOf(dayNumber(dot.date)), cy: yOf(dot.value) })),
@@ -567,21 +567,75 @@ function portfolioScreen() {
   return {
     title: "Portfolio",
     content: [
-      h("div", { class: "opening" },
-        h("h1", { tabindex: "-1", class: "tagline" }, "My trades and why I made them"),
-        headline(data.portfolio)),
-      performanceSection(data.portfolio),
-      section("Holdings", open.length ? holdingsTable(open) : h("p", {}, "Nothing is held right now.")),
+      h("div", { class: "field" }, opening(data.portfolio), performanceSection(data.portfolio)),
+      section("Holdings", open.length ? [allocationStrip(open), holdingsTable(open)] : h("p", {}, "Nothing is held right now.")),
       section("Closed trades", closed.length
         ? [h("p", { class: "explain" }, h("strong", {}, "Decision: "), DECISION_MEANING, " ", h("strong", {}, "Result: "), RESULT_MEANING),
           closedTable(closed)]
         : h("p", {}, "No trades have been closed yet.")),
-      readingSection("Commentary", data.portfolio.commentary
-        ? journalText(data.portfolio.commentary)
-        : h("p", { class: "quiet" }, "No overall commentary has been written yet.")),
       h("section", { class: "notes" }, h("h2", {}, "Notes"), notes(data.portfolio)),
     ],
   };
+}
+
+/** The headline stays in place while the commentary scrolls past it, then the full chart follows. */
+function opening(portfolio) {
+  return h("div", { class: "opening" },
+    h("div", { class: "pinned" },
+      h("h1", { tabindex: "-1", class: "tagline" }, "My trades and why I made them"),
+      headline(portfolio),
+      chartPreview(portfolio.series)),
+    h("section", { class: "commentary" },
+      h("h2", {}, "Commentary"),
+      portfolio.commentary
+        ? h("div", { class: "words" }, paragraphs(portfolio.commentary))
+        : h("p", { class: "quiet" }, "No overall commentary has been written yet.")));
+}
+
+/** A small copy of the return chart. It takes the reader straight to the full one. */
+function chartPreview(series) {
+  if (series.length < 2) return null;
+  const [width, height] = [600, 150];
+  const lines = ["portfolio_pct", "benchmark_pct"].map((field) => series.map((point) => point[field]));
+  const [low, high] = [Math.min(...lines.flat()), Math.max(...lines.flat())];
+  const first = dayNumber(series[0].date);
+  const days = dayNumber(series.at(-1).date) - first;
+  const xs = series.map((point) => ((dayNumber(point.date) - first) / days) * width);
+  const yOf = (value) => 3 + (1 - (value - low) / (high - low || 1)) * (height - 6);
+  const showChart = () => {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const target = document.getElementById("over-time");
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
+  };
+  const drawing = svg("svg", { viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: "none", "aria-hidden": "true", class: introShown ? "" : "intro" },
+    ribbon(lines[0], lines[1], xs, yOf),
+    svg("path", { class: "line benchmark", d: linePath(lines[1].map((value, i) => [xs[i], yOf(value)])) }),
+    svg("path", { class: "line portfolio", d: linePath(lines[0].map((value, i) => [xs[i], yOf(value)])) }));
+  setTimeout(() => drawing.classList.remove("intro"), 2000);
+  return h("button", { type: "button", class: "chart-preview", onclick: showChart }, drawing, h("span", {}, "See the full chart"));
+}
+
+const RIBBON_LINES = 13;
+
+/** Fine lines filling the gap between two series, so the distance between them can be seen at a glance. */
+function ribbon(upper, lower, xs, yOf) {
+  return svg("g", { class: "ribbon" }, Array.from({ length: RIBBON_LINES }, (_, n) => {
+    const share = (n + 1) / (RIBBON_LINES + 1);
+    return svg("path", { d: linePath(upper.map((value, i) => [xs[i], yOf(value + (lower[i] - value) * share)])) });
+  }));
+}
+
+/** All the holdings side by side, each as wide as its weight. The table below has the same figures. */
+function allocationStrip(open) {
+  const rows = [...open].sort((a, b) => b.weight_pct - a.weight_pct);
+  return h("div", { class: "allocation", "aria-hidden": "true" }, rows.map((position) => {
+    const name = isOption(position) ? `${stockTicker(position)} ${position.option.type}` : position.ticker;
+    const block = h("a", { href: positionLink(position.id), tabindex: "-1", title: `${name}, ${percent(position.weight_pct)}` },
+      h("span", { class: "block-label" }, h("strong", {}, name), h("span", {}, percent(position.weight_pct))));
+    block.style.flexGrow = position.weight_pct;
+    return block;
+  }));
 }
 
 function headline(portfolio) {
@@ -612,13 +666,13 @@ function performanceSection(portfolio) {
   }));
   const weeks = tradesByWeek();
 
-  return section("Over time",
+  const node = section("Over time",
     h("div", { class: "chart-heading" },
       h("h3", {}, "Time-weighted return, day by day"),
       legend(lines.map((line) => ({ style: line.style, text: line.endLabel })))),
     chart({
-      height: 330,
-      intro: !introShown,
+      height: 400,
+      ribbon: true,
       label: "Time-weighted return by date. Use the arrow keys to read values.",
       dates: series.map((point) => point.date),
       series: lines,
@@ -643,6 +697,9 @@ function performanceSection(portfolio) {
       { title: "Trades", className: "number", cell: (week) => String(week.trades.length) },
       { title: "With a reason", className: "number", cell: (week) => String(week.trades.filter(hasReason).length) },
     ], [...weeks].reverse()) : null);
+  node.id = "over-time";
+  node.tabIndex = -1;
+  return node;
 }
 
 function tradesByWeek() {
@@ -703,12 +760,6 @@ function latestCheck(position) {
   return latest ? checkStatus(latest.status) : h("span", { class: "quiet" }, isOption(position) ? "n/a" : "not checked yet");
 }
 
-function weightCell(weight) {
-  const bar = h("span", { class: "weight-bar", "aria-hidden": "true" }, h("span"));
-  bar.firstChild.style.width = `${Math.min(100, weight)}%`;
-  return h("span", { class: "weight" }, percent(weight), bar);
-}
-
 function holdingsTable(open) {
   const rows = [...open].sort((a, b) => b.weight_pct - a.weight_pct);
   const invested = open.reduce((sum, position) => sum + position.weight_pct, 0);
@@ -716,7 +767,7 @@ function holdingsTable(open) {
   const unlessUninvested = (cell) => (row) => (row.uninvested ? "" : cell(row));
   return table("Open holdings, largest first", [
     { title: "Holding", className: "col-name", cell: (row) => (row.uninvested ? h("span", { class: "ticker" }, "Uninvested") : holdingName(row)) },
-    { title: "Weight", className: "number col-weight", cell: (row) => weightCell(row.weight_pct) },
+    { title: "Weight", className: "number col-weight", cell: (row) => percent(row.weight_pct) },
     { title: "Return", className: "number col-return", cell: unlessUninvested((row) => change(row.return_pct)) },
     { title: "vs ZSP", className: "number col-versus", cell: unlessUninvested((row) => change(versusBenchmark(row), " pts")) },
     { title: "Thesis check", className: "col-check", cell: unlessUninvested(latestCheck) },
