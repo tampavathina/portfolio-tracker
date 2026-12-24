@@ -11,6 +11,7 @@
 */
 
 const main = document.getElementById("main");
+const SITE_NAME = "Tarun’s portfolio tracker";
 const MISSING = "rationale missing";
 let data = null;
 let lookup = null;
@@ -567,7 +568,7 @@ function portfolioScreen() {
     title: "Portfolio",
     content: [
       h("div", { class: "opening" },
-        h("h1", { tabindex: "-1", class: "tagline" }, "Real trades, and the reasoning behind them."),
+        h("h1", { tabindex: "-1", class: "tagline" }, "My trades and why I made them"),
         headline(data.portfolio)),
       performanceSection(data.portfolio),
       section("Holdings", open.length ? holdingsTable(open) : h("p", {}, "Nothing is held right now.")),
@@ -578,7 +579,7 @@ function portfolioScreen() {
       readingSection("Commentary", data.portfolio.commentary
         ? journalText(data.portfolio.commentary)
         : h("p", { class: "quiet" }, "No overall commentary has been written yet.")),
-      readingSection("Notes", notes(data.portfolio)),
+      h("section", { class: "notes" }, h("h2", {}, "Notes"), notes(data.portfolio)),
     ],
   };
 }
@@ -594,7 +595,7 @@ function headline(portfolio) {
       figure("Versus ZSP", change(versusBenchmark(portfolio), " pts"), "Percentage points")),
     h("p", { class: "missing-count" }, missing
       ? h("a", { href: "#/journal?missing=1" }, `${plural(missing, "trade")} with ${MISSING}`)
-      : "Every trade has a written reason."));
+      : "All my trades have a written reason."));
 }
 
 function performanceSection(portfolio) {
@@ -743,7 +744,7 @@ const SMALL_NUMBERS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Se
 function notes(portfolio) {
   const hidden = portfolio.hidden_trade_count;
   const count = SMALL_NUMBERS[hidden] || String(hidden);
-  return h("ul", { class: "notes" },
+  return h("ul", {},
     h("li", {}, "Percentages only, by design. No amounts of money or share counts are shown."),
     h("li", {}, "“vs ZSP” is the return minus ZSP’s return over the same dates, in percentage points."),
     h("li", {}, "Returns are worked out in Canadian dollars and include dividends."),
@@ -1234,7 +1235,7 @@ function showScreen() {
   const firstLoad = shownHash === null;
   shownHash = location.hash;
   const screen = screenFor(location.hash);
-  document.title = screen.title === "Portfolio" ? "Portfolio Tracker" : `${screen.title} · Portfolio Tracker`;
+  document.title = screen.title === "Portfolio" ? SITE_NAME : `${screen.title} · ${SITE_NAME}`;
   main.replaceChildren(...screen.content.filter(Boolean));
   introShown = true;
   // A chart needs its width, so it can only be drawn once it is on the page.

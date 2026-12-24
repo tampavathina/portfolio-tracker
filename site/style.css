@@ -99,6 +99,7 @@ h1:focus, main:focus { outline: none; }
 .masthead nav a[aria-current] { color: var(--ink); font-weight: 650; box-shadow: 0 3px 0 var(--ink); }
 
 main { min-height: 70vh; padding: 44px 0 96px; }
+main:has(> .notes) { padding-bottom: 32px; }
 main > h1 + p { margin-top: 12px; }
 .status-message { color: var(--ink-soft); }
 
@@ -225,7 +226,10 @@ a.ticker:hover { color: var(--accent); text-decoration-color: currentColor; }
 .explain + table, .explain + .checks { margin-top: 16px; }
 .closed td.col-decision, .closed th.col-decision { padding-left: 24px; }
 .closed .col-decision .verdict { font-weight: 700; }
-.notes li { padding: 3px 0; max-width: 68ch; }
+/* Small print, so it reads at the same weight as the footer below it. */
+.notes { margin-top: 88px; color: var(--ink-soft); font-size: 14px; }
+.notes h2 { margin-bottom: 4px; font-size: 14px; font-weight: 650; font-stretch: 100%; letter-spacing: 0; }
+.notes li { max-width: 80ch; }
 
 
 /* Words from the journal */
@@ -323,6 +327,8 @@ a.ticker:hover { color: var(--accent); text-decoration-color: currentColor; }
 @media (max-width: 760px) {
   body { padding: 0 18px; }
   h1 { font-size: 40px; }
+  .site-name { font-size: 15px; font-stretch: 100%; white-space: nowrap; }
+  .masthead nav { gap: 16px; font-size: 15px; }
   h2 { font-size: 23px; }
   main { padding: 36px 0 56px; }
 
