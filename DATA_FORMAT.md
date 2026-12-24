@@ -5,7 +5,7 @@
 ## Rules
 - Percentages are numbers in percent (`12.5` means 12.5%), rounded to 2 decimals. Dates are `YYYY-MM-DD`.
 - `data.json` never holds a share count, cash amount, deposit figure or portfolio value. Per-share market prices are fine. There is no field for uninvested money: the site shows it as 100 minus the open weights.
-- **Position:** first buy to zero shares. A later buy starts a new one: `IBIT-1`, `IBIT-2`. A rebuy worth under 1% of the portfolio that closes within 5 days of the last exit is merged into the earlier position.
+- **Position:** first buy to zero shares. A later buy starts a new one: `IBIT-1`, `IBIT-2`. A rebuy worth under 1% of the portfolio that closes within 10 days of the last exit is merged into the earlier position.
 - **Option contract:** its own position, listed under its underlying stock. An expiry closes it at zero.
 - **Option id:** `<ticker>-<expiry>-<C|P>-<strike>`, e.g. `ABC-2026-01-16-C-15.5`. Trailing zeros are dropped from the strike (`C-16`). Buying the same contract again after closing it adds `-2`.
 - **Option price:** the premium per share as quoted (the export's unit price / 100). An open contract is valued at its last trade price.
