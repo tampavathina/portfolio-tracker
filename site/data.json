@@ -6901,8 +6901,8 @@
     "entry_conditions": []
    },
    {
-    "date": "2026-12-23",
-    "text": "I made the growth exit condition specific: it now means growth excluding acquisitions. The 20% figure is a judgment call, not a calculation. I expect growth to slow a little as the company matures, so if there is a good justification for a lower growth rate, I'm willing to change this condition.",
+    "date": "2026-12-24",
+    "text": "I own ZETA because its price fell while its fundamentals stayed strong. I think that comes from poor public perception of software companies during the \"SaaS-pocalypse\", and it creates a value opportunity. The business is growing at a rapid pace and slowly creeping towards profitability. Its moat is its data: trillions of customer data points and millions of consumer touch points that compound in its customer persona graph, which powers an all-in-one AI marketing product. The main thing that would change my mind is growth, excluding acquisitions, falling below 20%. That figure is a judgment call, not a calculation. I expect growth to slow a little as the company matures, so if there is a good justification for a lower rate, I'm willing to change this condition.",
     "catalysts": null,
     "exit_conditions": [
      "Growth excluding acquisitions falls below 20%",
@@ -6926,7 +6926,7 @@
    },
    {
     "date": "2026-12-01",
-    "text": "US based fintech aiming to be broader than Robinhood. Primarily a lender, diversifying into other consumer oriented sectors is its new goal. Stock price is mismatched with growth, continues to get cheaper on a per dollar basis. UVP for US customers → also AI forward. Growing extremely quick → products per user and revenue per user acceleration (evidence of all in one model working).",
+    "text": "SoFi is a US-based fintech aiming to be broader than Robinhood. It's primarily a lender, and its new goal is diversifying into other consumer-oriented sectors. What sets it apart is the all-in-one fintech platform, which Robinhood hasn't quite delivered yet. It has also been a quick mover with its AI assistant. It's growing extremely quickly, and products per user and revenue per user are both accelerating, which is evidence that the all-in-one model is working. The stock price doesn't match that growth and keeps getting cheaper.",
     "catalysts": null,
     "exit_conditions": [
      "Slowdown in PPU or RPU",
@@ -6976,7 +6976,7 @@
    },
    {
     "date": "2026-12-01",
-    "text": "Company with great potential for AI licensing agreements to Google, Meta, etc. Biggest source of conversational data on the internet. Also has a great moat in terms of \"community in the age of AI\". Strong growth numbers.",
+    "text": "Reddit is the biggest source of conversational data on the internet, which gives it great potential for AI licensing agreements with companies like Google and OpenAI. It also has a great moat as a community in the age of AI, and its growth numbers are strong.",
     "catalysts": null,
     "exit_conditions": [
      "Big AI licensing partner fails to renew",
@@ -7096,7 +7096,7 @@
   "GOOG": [
    {
     "date": "2026-12-01",
-    "text": "AI is cannibalizing search but Google still has the most data in the world and has taken massive leaps in model quality and performance. Investment in AI model/usage growth on top of the growth of the internet as a whole. Dip from big earnings miss was a strong buying opportunity.",
+    "text": "AI is cannibalizing search, but Google still has the most data in the world and has taken massive leaps in model quality and performance. I'm betting that Gemini and its usage will keep growing, on top of the growth of internet usage as a whole. The dip after the most recent earnings miss was a strong buying opportunity.",
     "catalysts": null,
     "exit_conditions": [
      "AI growth does not make up for lower web traffic and by extension the lower ad revenue numbers",
@@ -7108,12 +7108,21 @@
   "NBIL": [
    {
     "date": "2026-12-01",
-    "text": "There was a big market sell-off in neoclouds and AI generally. I think NBIS is the strongest neocloud, with little to no debt and the same growth numbers as Mag-7 supported businesses like CRWV. The decline came from the market's appetite for AI growth potential, not anything fundamentally wrong with NBIS. I chose the 2x long fund because I had minimal capital and a short target duration.",
+    "text": "There was a big market sell-off in neoclouds and AI generally. I think NBIS is the strongest neocloud, with much less debt than CRWV and the same growth numbers as Mag-7 supported businesses like it. The decline came from the market's appetite for AI growth potential, not anything fundamentally wrong with NBIS. I chose the 2x long fund because I had minimal capital and a short target duration.",
     "catalysts": null,
     "exit_conditions": [
      "Worsening legislation towards neoclouds/AI",
      "Slowdown in growth"
     ],
+    "entry_conditions": []
+   }
+  ],
+  "ZCN": [
+   {
+    "date": "2026-12-24",
+    "text": "I hold ZCN to diversify a US tech-heavy portfolio by both country and industry. Natural resources and finance are key industries in Canada, so it gives me exposure that my other holdings don't.",
+    "catalysts": null,
+    "exit_conditions": [],
     "entry_conditions": []
    }
   ]
