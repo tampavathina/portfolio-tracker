@@ -739,20 +739,20 @@ function closedTable(closed) {
   ], rows, "closed");
 }
 
-const SMALL_NUMBERS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+const SMALL_NUMBERS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 
 function notes(portfolio) {
   const hidden = portfolio.hidden_trade_count;
   const count = SMALL_NUMBERS[hidden] || String(hidden);
   return h("ul", {},
-    h("li", {}, "Percentages only, by design. No amounts of money or share counts are shown."),
+    h("li", {}, "I only show percentages, not dollar amounts or how many shares I own."),
     h("li", {}, "“vs ZSP” is the return minus ZSP’s return over the same dates, in percentage points."),
     h("li", {}, "Returns are worked out in Canadian dollars and include dividends."),
     h("li", {}, "The daily chart is rounded to whole percents."),
     h("li", {}, "The USD account subscription fee is excluded."),
     hidden > 0 ? h("li", {}, hidden === 1
-      ? "One minor trade isn’t shown but is counted in the totals."
-      : `${count} minor trades aren’t shown but are counted in the totals.`) : null);
+      ? "I left out one minor trade, but it still counts in the totals."
+      : `I left out ${count} minor trades, but they still count in the totals.`) : null);
 }
 
 
@@ -986,7 +986,7 @@ function thesisChecks(checks) {
 function evaluation(position, thesis) {
   const scored = position.evaluation;
   return h("div", {},
-    h("p", { class: "explain" }, "Scored separately, because a bad decision can still make money and a good one can lose it."),
+    h("p", { class: "explain" }, "I score these separately, because a bad decision can still make money and a good one can lose it."),
     h("div", { class: "scores" },
       h("div", { class: "decision" },
         h("h3", {}, "Decision"),
@@ -1146,7 +1146,7 @@ function journalScreen(query) {
     title: "Journal",
     content: [
       h("h1", { tabindex: "-1" }, "Journal"),
-      h("p", { class: "lede" }, `Every decision, thesis and thesis check, newest first. ${explained} of ${plural(lookup.decidedTrades.length, "trade")} ${explained === 1 ? "has" : "have"} a written reason.`),
+      h("p", { class: "lede" }, `Everything I decided and why, newest first. ${explained} of ${plural(lookup.decidedTrades.length, "trade")} ${explained === 1 ? "has" : "have"} a written reason.`),
       controls.node, count, results,
     ],
   };
