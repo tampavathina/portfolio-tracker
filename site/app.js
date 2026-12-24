@@ -590,27 +590,31 @@ function banner(portfolio) {
     performanceSection(portfolio));
 }
 
-/** The best trade stays in place while the commentary scrolls past it. */
+/** The best trades stay in place while the commentary scrolls past them. */
 function commentary(portfolio) {
   return h("section", { class: "commentary" },
     h("div", { class: "pinned" },
       h("h2", {}, "Commentary"),
-      bestTrade()),
+      bestTrades()),
     portfolio.commentary
       ? h("div", { class: "words" }, paragraphs(portfolio.commentary))
       : h("p", { class: "quiet" }, "No overall commentary has been written yet."));
 }
 
-/** The highest return among stocks and ETFs, whether sold or still held. */
-function bestTrade() {
-  const [best] = data.positions.filter((position) => !isOption(position)).sort((a, b) => b.return_pct - a.return_pct);
-  if (!best) return null;
-  return h("div", {},
-    h("dl", { class: "best" },
-      h("dt", {}, "Best trade"),
-      h("dd", {}, h("a", { class: "ticker", href: positionLink(best.id) }, best.ticker), change(best.return_pct)),
-      h("dd", { class: "note" }, best.status === "open" ? "Still own it" : `Sold ${best.closed}`,
-        ", ", signed(versusBenchmark(best), " pts"), " versus ZSP")),
+/** The three highest returns among stocks and ETFs, whether sold or still held. */
+function bestTrades() {
+  const best = data.positions
+    .filter((position) => !isOption(position) && position.return_pct > 0)
+    .sort((a, b) => b.return_pct - a.return_pct)
+    .slice(0, 3);
+  if (!best.length) return null;
+  return h("div", { class: "best" },
+    h("h3", {}, "Best trades"),
+    h("ol", {}, best.map((position) => h("li", {},
+      h("p", { class: "result" },
+        h("a", { class: "ticker", href: positionLink(position.id) }, position.ticker), change(position.return_pct)),
+      h("p", { class: "note" }, position.status === "open" ? "Still own it" : `Sold ${position.closed}`,
+        ", ", signed(versusBenchmark(position), " pts"), " versus ZSP")))),
     h("p", { class: "explain" }, "By return, not counting options."));
 }
 

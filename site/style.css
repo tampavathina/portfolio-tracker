@@ -120,7 +120,7 @@ main > h1 + p { margin-top: 12px; }
 .section.beside .section-title { padding-right: 24px; }
 
 
-/* Front page. The chart is the banner; the commentary scrolls past the best trade. */
+/* Front page. The chart is the banner; the commentary scrolls past the best trades. */
 
 .opening, .masthead, .banner .chart-heading, .banner .chart, main > .lede, main > .back, h1 > .company, .figures, .trips { --ink-soft: #f1edf7; }
 .banner .chart { --rule: rgb(255 255 255 / 0.13); --rule-strong: rgb(255 255 255 / 0.4); }
@@ -150,12 +150,15 @@ main > h1 + p { margin-top: 12px; }
 @keyframes read { 0%, 12% { opacity: 0.68; } 35%, 70% { opacity: 1; } 95%, 100% { opacity: 0.68; } }
 @keyframes read-first { 0%, 70% { opacity: 1; } 95%, 100% { opacity: 0.68; } }
 
-.best { margin-top: 28px; padding-left: 20px; border-left: 1px solid var(--rule-strong); }
-.best dt { color: var(--ink-soft); font-size: 14px; }
-.best dd:not(.note) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 18px; font-size: 52px; font-weight: 620; font-stretch: 110%; line-height: 1.2; letter-spacing: -0.035em; }
-.best .ticker { font-size: inherit; font-weight: inherit; letter-spacing: inherit; text-decoration-thickness: 2px; text-underline-offset: 7px; }
-.best .note { margin-top: 6px; color: var(--ink-soft); font-size: 14px; }
-.best + .explain { margin-top: 18px; font-size: 13px; }
+.best { margin-top: 26px; }
+.best h3 { color: var(--ink-soft); font-size: 15px; font-weight: 500; }
+.best ol { display: grid; gap: 22px; margin-top: 14px; padding-left: 20px; border-left: 1px solid var(--rule-strong); }
+.best .result { display: grid; grid-template-columns: 3.3em auto; justify-content: start; align-items: baseline; font-size: 42px; font-weight: 620; font-stretch: 110%; line-height: 1.2; letter-spacing: -0.035em; }
+.best .ticker { justify-self: start; font-size: inherit; font-weight: inherit; letter-spacing: inherit; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.best .note { margin-top: 4px; color: var(--ink-soft); font-size: 14px; }
+.best .explain { margin-top: 18px; font-size: 13px; }
+@media (max-width: 1000px) { .best .result { font-size: 32px; } }
+@media (min-width: 761px) and (max-height: 660px) { .best li:nth-child(3) { display: none; } }
 .ribbon path { fill: none; stroke: var(--benchmark); stroke-width: 0.8; stroke-linejoin: round; opacity: 0.75; }
 
 .headline-figures { display: grid; grid-template-columns: auto auto auto; justify-content: start; gap: 14px 40px; align-items: start; }
