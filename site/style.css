@@ -63,9 +63,9 @@ body::after {
   z-index: -2;
   inset: 0;
   background:
-    linear-gradient(to top, rgb(141 91 86 / 0.5), rgb(93 84 128 / 0.42) 260px, transparent 760px),
-    radial-gradient(70% 640px at 100% 900px, rgb(141 91 86 / 0.36), transparent) 0 0 / 100% 2400px,
-    radial-gradient(75% 760px at 0 1600px, rgb(93 84 128 / 0.5), transparent) 0 0 / 100% 2400px;
+    linear-gradient(to top, rgb(141 91 86 / 0.58), rgb(93 84 128 / 0.5) 260px, transparent 760px),
+    radial-gradient(70% 640px at 100% 900px, rgb(141 91 86 / 0.45), transparent) 0 0 / 100% 2400px,
+    radial-gradient(75% 760px at 0 1600px, rgb(93 84 128 / 0.62), transparent) 0 0 / 100% 2400px;
 }
 
 * { box-sizing: border-box; }
@@ -73,7 +73,7 @@ body::after {
 body {
   margin: 0 auto;
   max-width: 1720px;
-  padding: 0 clamp(28px, 4.2vw, 84px);
+  padding: 0 clamp(28px, 5.4vw, 108px);
   background: var(--page);
   color: var(--ink);
   font: 16px/1.5 var(--sans);
