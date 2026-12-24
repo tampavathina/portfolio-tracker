@@ -590,29 +590,28 @@ function banner(portfolio) {
     performanceSection(portfolio));
 }
 
-/** The best and worst trades stay in place while the commentary scrolls past them. */
+/** The best trade stays in place while the commentary scrolls past it. */
 function commentary(portfolio) {
   return h("section", { class: "commentary" },
     h("div", { class: "pinned" },
       h("h2", {}, "Commentary"),
-      extremes()),
+      bestTrade()),
     portfolio.commentary
       ? h("div", { class: "words" }, paragraphs(portfolio.commentary))
       : h("p", { class: "quiet" }, "No overall commentary has been written yet."));
 }
 
-/** Highest and lowest return among stocks and ETFs, whether sold or still held. */
-function extremes() {
-  const ranked = data.positions.filter((position) => !isOption(position)).sort((a, b) => b.return_pct - a.return_pct);
-  if (ranked.length < 2) return null;
-  const item = (label, position) => h("div", { class: "extreme" },
-    h("dt", {}, label),
-    h("dd", {}, h("a", { class: "ticker", href: positionLink(position.id) }, position.ticker), change(position.return_pct)),
-    h("dd", { class: "note" }, position.status === "open" ? "Still own it" : `Sold ${position.closed}`,
-      ", ", signed(versusBenchmark(position), " pts"), " versus ZSP"));
+/** The highest return among stocks and ETFs, whether sold or still held. */
+function bestTrade() {
+  const [best] = data.positions.filter((position) => !isOption(position)).sort((a, b) => b.return_pct - a.return_pct);
+  if (!best) return null;
   return h("div", {},
-    h("dl", { class: "extremes" }, item("Best trade", ranked[0]), item("Worst trade", ranked.at(-1))),
-    h("p", { class: "explain" }, "By return, stocks and ETFs only. Options are listed under closed trades and holdings."));
+    h("dl", { class: "best" },
+      h("dt", {}, "Best trade"),
+      h("dd", {}, h("a", { class: "ticker", href: positionLink(best.id) }, best.ticker), change(best.return_pct)),
+      h("dd", { class: "note" }, best.status === "open" ? "Still own it" : `Sold ${best.closed}`,
+        ", ", signed(versusBenchmark(best), " pts"), " versus ZSP")),
+    h("p", { class: "explain" }, "By return, not counting options."));
 }
 
 const RIBBON_LINES = 13;
