@@ -527,7 +527,7 @@ def describe_trade(position, fill, currency, values, claimed, fx):
             "decision_id": claimed.get(key)}
 
 
-def describe_position(position, as_of, market, fx, benchmark, values, claimed, evaluations):
+def describe_position(position, as_of, market, fx, benchmark, values, claimed, evaluations, checks):
     """One entry of the `positions` list."""
     symbol, option, closed = position["symbol"], position["option"], position["closed"]
     history = market.get(symbol)
@@ -560,7 +560,7 @@ def describe_position(position, as_of, market, fx, benchmark, values, claimed, e
         "prices": [{"date": day, "close": round(close, 2)}
                    for day, close in (history["closes"] if history else {}).items() if first <= day <= last],
         "trades": [describe_trade(position, fill, currency, values, claimed, fx) for fill in position["fills"]],
-        "evaluation": evaluations.get(position["id"]),
+        "evaluation": evaluations.get(position["id"]), "thesis_checks": checks.get(position["id"], []),
     }
 
 
@@ -694,6 +694,28 @@ def read_evaluations(journal, positions, held_back):
     return result
 
 
+def read_thesis_checks(journal, positions, held_back):
+    """Every thesis check that may be published, by position id, newest first."""
+    tickers = {position["id"]: position["ticker"] for position in positions}
+    result = {}
+    for position_id, checks in (journal.get("thesis_checks") or {}).items():
+        if position_id not in tickers:
+            raise BuildError(f"thesis_checks '{position_id}': no position has that id.")
+        ready = []
+        for entry in checks or []:
+            where = f"thesis check {position_id} {entry.get('date') if isinstance(entry, dict) else ''}".strip()
+            check_fields(where, entry, ("date", "status", "text", "needs_review"), required=["date", "status"])
+            check = {"date": date_field(where, entry, "date"),
+                     "status": choice_field(where, entry, "status", ("intact", "weakened", "broken")),
+                     "text": text_field(where, entry, "text")}
+            if entry.get("needs_review"):
+                held_back.append((tickers[position_id], where))
+            else:
+                ready.append(check)
+        result[position_id] = sorted(ready, key=lambda check: check["date"], reverse=True)
+    return result
+
+
 def decision_type(keys):
     """buy, sell or mixed, worked out from the trades themselves."""
     sides = {key.split()[1].lower() for key in keys}
@@ -773,6 +795,7 @@ def build(rows, settings, journal, market, fx, benchmark, export_date):
     theses = read_theses(journal, traded, held_back)
     decisions = read_decisions(journal, keys_to_tickers(positions), held_back)
     evaluations = read_evaluations(journal, positions, held_back)
+    checks = read_thesis_checks(journal, positions, held_back)
     listed_keys = keys_to_tickers(listed)
     claimed = {key: decision["id"] for decision in decisions for key in decision["trades"]}
 
@@ -788,7 +811,7 @@ def build(rows, settings, journal, market, fx, benchmark, export_date):
             "missing_rationale_count": sum(key not in claimed for key in listed_keys),
             "hidden_trade_count": sum(position["ticker"] in hidden for position in positions),
         },
-        "positions": [describe_position(position, as_of, market, fx, benchmark, values, claimed, evaluations)
+        "positions": [describe_position(position, as_of, market, fx, benchmark, values, claimed, evaluations, checks)
                       for position in sorted(listed, key=lambda position: position["opened"])],
         "theses": {ticker: versions for ticker, versions in theses.items() if ticker not in hidden},
         "decisions": publish_decisions(decisions, listed_keys),

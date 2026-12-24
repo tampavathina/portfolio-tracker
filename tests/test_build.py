@@ -368,6 +368,16 @@ class Journal(unittest.TestCase):
         self.assertEqual(data["portfolio"]["return_pct"], -1.5)
         self.assertEqual(facts["options_left_out"], 1)
 
+    def test_thesis_checks_are_kept_newest_first(self):
+        old, new = {"date": D1, "status": "intact", "text": "Old."}, {"date": D4, "status": "weakened", "text": "New."}
+        held = {"date": D5, "status": "broken", "text": "SECRET", "needs_review": True}
+        data, facts = run(sample_journal(thesis_checks={"XYZ-1": [old, held, new]}))
+        self.assertEqual(positions_by_id(data)["XYZ-1"]["thesis_checks"], [new, old])
+        self.assertEqual(positions_by_id(data)["ABC-1"]["thesis_checks"], [])
+        self.assertEqual(facts["held_back"], [f"thesis check XYZ-1 {D5}"])
+        self.assert_stops("ABC-9.*no position", thesis_checks={"ABC-9": [old]})
+        self.assert_stops("'status' must be one of", thesis_checks={"XYZ-1": [{**old, "status": "fine"}]})
+
     def test_errors_name_the_entry(self):
         self.assert_stops("first.*no trade matches", decisions=[decision(trades=[f"{D2} BUY ABC"])])
         self.assert_stops("second.*already claimed by decision 'first'", decisions=[decision(), decision(id="second")])

@@ -1326,7 +1326,14 @@
      "decision_id": "voyg-into-mag7"
     }
    ],
-   "evaluation": null
+   "evaluation": null,
+   "thesis_checks": [
+    {
+     "date": "2026-12-23",
+     "status": "intact",
+     "text": "Still my Canadian diversification."
+    }
+   ]
   },
   {
    "id": "ZSP-1",
@@ -1733,7 +1740,8 @@
     "decision": "good",
     "exit_condition_triggered": null,
     "text": "A sensible, diversified base. I sold it on purpose, to learn more from individual companies."
-   }
+   },
+   "thesis_checks": []
   },
   {
    "id": "QQC-1",
@@ -2136,7 +2144,8 @@
     "decision": "good",
     "exit_condition_triggered": null,
     "text": "A sensible, diversified base. I sold it on purpose, to learn more from individual companies."
-   }
+   },
+   "thesis_checks": []
   },
   {
    "id": "BMY-1",
@@ -2379,7 +2388,8 @@
     "decision": "good",
     "exit_condition_triggered": "Expectations for the next fiscal year were lowered",
     "text": "I had a clear reason to buy, and I sold when that reason was gone."
-   }
+   },
+   "thesis_checks": []
   },
   {
    "id": "ZETA-1",
@@ -3089,7 +3099,14 @@
      "decision_id": "zeta-post-earnings-trim"
     }
    ],
-   "evaluation": null
+   "evaluation": null,
+   "thesis_checks": [
+    {
+     "date": "2026-12-23",
+     "status": "intact",
+     "text": "Growth excluding acquisitions was 30% in Q3 2026, above my 20% exit rule."
+    }
+   ]
   },
   {
    "id": "SOFI-1",
@@ -3759,7 +3776,14 @@
      "decision_id": "sofi-december-sell"
     }
    ],
-   "evaluation": null
+   "evaluation": null,
+   "thesis_checks": [
+    {
+     "date": "2026-12-23",
+     "status": "intact",
+     "text": "Q3 2026 revenue grew 44%, and products per member rose from 1.47 to 1.56, which is one of my exit measures."
+    }
+   ]
   },
   {
    "id": "RDDT-1",
@@ -4114,7 +4138,8 @@
     "decision": "mixed",
     "exit_condition_triggered": null,
     "text": "I kept adding on the hope of a renewal, but I got out once I stopped believing the thesis."
-   }
+   },
+   "thesis_checks": []
   },
   {
    "id": "IBIT-1",
@@ -4253,7 +4278,8 @@
     "decision": "bad",
     "exit_condition_triggered": null,
     "text": "A small drop shook me out when nothing about Bitcoin had changed."
-   }
+   },
+   "thesis_checks": []
   },
   {
    "id": "APP-1",
@@ -4699,7 +4725,14 @@
      "decision_id": "app-add"
     }
    ],
-   "evaluation": null
+   "evaluation": null,
+   "thesis_checks": [
+    {
+     "date": "2026-12-23",
+     "status": "intact",
+     "text": "Stronger than when I bought. Q3 2026 showed the model wasn't broken."
+    }
+   ]
   },
   {
    "id": "IBIT-2",
@@ -5118,7 +5151,8 @@
     "decision": "mixed",
     "exit_condition_triggered": null,
     "text": "A better thesis than the first time, but I sold without it being proven wrong."
-   }
+   },
+   "thesis_checks": []
   },
   {
    "id": "VOYG-1",
@@ -5429,7 +5463,8 @@
     "decision": "mixed",
     "exit_condition_triggered": null,
     "text": "A fair small bet and a fair exit into companies I thought were better, but I bought more near its high."
-   }
+   },
+   "thesis_checks": []
   },
   {
    "id": "LLY-1",
@@ -5767,7 +5802,14 @@
      "decision_id": "nbil-1-buy"
     }
    ],
-   "evaluation": null
+   "evaluation": null,
+   "thesis_checks": [
+    {
+     "date": "2026-12-23",
+     "status": "intact",
+     "text": "Q3 2026 revenue grew 39%, led by its GLP-1 drugs."
+    }
+   ]
   },
   {
    "id": "NBIL-1",
@@ -5886,7 +5928,8 @@
     "decision": "mixed",
     "exit_condition_triggered": null,
     "text": "I had a profit target but no stop-loss."
-   }
+   },
+   "thesis_checks": []
   },
   {
    "id": "NBIL-2",
@@ -6013,7 +6056,8 @@
     "decision": "bad",
     "exit_condition_triggered": null,
     "text": "An impulse buy and an impulse sell."
-   }
+   },
+   "thesis_checks": []
   },
   {
    "id": "NBIL-3",
@@ -6120,7 +6164,8 @@
     "decision": "mixed",
     "exit_condition_triggered": null,
     "text": "I was right about the company, but I used 2x leverage with no stop-loss."
-   }
+   },
+   "thesis_checks": []
   },
   {
    "id": "NVDA-1",
@@ -6306,7 +6351,14 @@
      "decision_id": "voyg-into-mag7"
     }
    ],
-   "evaluation": null
+   "evaluation": null,
+   "thesis_checks": [
+    {
+     "date": "2026-12-23",
+     "status": "weakened",
+     "text": "I managed the risk on this one poorly: I underestimated the impact a CEO can have on a company. Government investigations into export compliance are open, so I added an exit rule for them. I'm still holding because I think the business is durable."
+    }
+   ]
   },
   {
    "id": "GOOG-1",
@@ -6488,7 +6540,14 @@
      "decision_id": "voyg-into-mag7"
     }
    ],
-   "evaluation": null
+   "evaluation": null,
+   "thesis_checks": [
+    {
+     "date": "2026-12-23",
+     "status": "intact",
+     "text": "Worth watching. Cloud grew 103% in Q3 2026, but Search growth slowed from 17% to 12%, which is close to my exit rule."
+    }
+   ]
   },
   {
    "id": "SOFI-2026-11-20-C-15.5",
@@ -6534,7 +6593,8 @@
     "decision": "mixed",
     "exit_condition_triggered": null,
     "text": "A small learning trade that needed a quick move and didn't get one."
-   }
+   },
+   "thesis_checks": []
   },
   {
    "id": "SOFI-2026-11-27-C-13.5",
@@ -6580,7 +6640,8 @@
     "decision": "mixed",
     "exit_condition_triggered": null,
     "text": "A small learning trade that got lucky."
-   }
+   },
+   "thesis_checks": []
   },
   {
    "id": "ZETA-2026-11-27-C-34",
@@ -6626,7 +6687,8 @@
     "decision": "mixed",
     "exit_condition_triggered": null,
     "text": "A small learning trade that needed a quick move and didn't get one."
-   }
+   },
+   "thesis_checks": []
   },
   {
    "id": "SOFI-2026-12-04-C-15.5",
@@ -6672,7 +6734,8 @@
     "decision": "mixed",
     "exit_condition_triggered": null,
     "text": "A small learning trade that needed a quick move and didn't get one."
-   }
+   },
+   "thesis_checks": []
   },
   {
    "id": "SOFI-2026-12-04-P-12",
@@ -6718,7 +6781,8 @@
     "decision": "mixed",
     "exit_condition_triggered": null,
     "text": "A small learning trade that needed a quick move and didn't get one."
-   }
+   },
+   "thesis_checks": []
   },
   {
    "id": "SOFI-2027-01-15-C-16",
@@ -6775,7 +6839,8 @@
      "decision_id": "sofi-january-calls"
     }
    ],
-   "evaluation": null
+   "evaluation": null,
+   "thesis_checks": []
   }
  ],
  "theses": {

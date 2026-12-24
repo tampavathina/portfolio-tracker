@@ -42,7 +42,8 @@
     "prices": [{"date", "close"}],
     "trades": [{"key", "date", "side": "BUY"|"SELL"|"EXPIRED", "price",
                 "portfolio_weight_pct": number|null, "decision_id": id|null}],
-    "evaluation": {"result", "decision", "exit_condition_triggered", "text"}|null
+    "evaluation": {"result", "decision", "exit_condition_triggered", "text"}|null,
+    "thesis_checks": [{"date", "status": "intact"|"weakened"|"broken", "text"}]
   }],
   "theses": {ticker: [{"date", "text", "catalysts": text|null, "exit_conditions": [text], "entry_conditions": [text]}]},
   "decisions": [{"id", "date", "tickers": [], "type": "buy"|"sell"|"mixed", "reason", "recorded": "at_the_time"|"looking_back", "recorded_on"}]
@@ -56,5 +57,6 @@
 - `decisions[]`: `id`, `date`, `trades`, `reason`, `recorded`, `recorded_on`. One decision can cover many trades.
 - **Trade key:** `"<date> <BUY|SELL> <ticker>"`, matching every fill of that ticker on that side that day. Options use the position id in place of the ticker, e.g. `"2026-01-05 BUY ABC-2026-01-16-C-15.5"`. A key that matches nothing, or a trade claimed by two decisions, stops the build.
 - `evaluations.<position id>`: `result` and `decision` are each `good`, `mixed` or `bad`, plus `exit_condition_triggered` and `text`.
+- `thesis_checks.<position id>[]`: `date`, `status` (`intact`, `weakened` or `broken`), `text`, `needs_review`. Is the reason for owning it still true? Every check is kept, newest first in `data.json`. An open position shows its checks where a closed one shows its evaluation.
 - `commentary`: the portfolio as a whole.
 - `hidden_tickers`, `show_options`.

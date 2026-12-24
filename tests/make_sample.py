@@ -26,7 +26,7 @@ def trade(key_name, day, side, price, decision=None):
 
 
 def position(pid, ticker, name, kind, opened, closed, ret, bench, trades, prices=None, weight=None,
-             source="market", currency="USD", option=None, evaluation=None):
+             source="market", currency="USD", option=None, evaluation=None, checks=()):
     last = closed or str(END)
     return {"id": pid, "ticker": ticker, "name": name, "kind": kind,
             "underlying": ticker if option else None, "option": option,
@@ -34,7 +34,7 @@ def position(pid, ticker, name, kind, opened, closed, ret, bench, trades, prices
             "days_held": (date.fromisoformat(last) - date.fromisoformat(opened)).days,
             "weight_pct": weight, "return_pct": ret, "benchmark_return_pct": bench, "price_source": source,
             "currency": currency, "prices": [{"date": d, "close": c} for d, c in (prices or {}).items() if d <= last],
-            "trades": trades, "evaluation": evaluation}
+            "trades": trades, "evaluation": evaluation, "thesis_checks": list(checks)}
 
 
 acme, wdgt, idx = walk(20, .003, .03), walk(80, -.002, .025), walk(50, .0006, .008)
@@ -52,7 +52,9 @@ data = {
     "positions": [
         position("INDX-1", "INDX", "Sample Broad Market ETF", "etf", "2025-01-06", None, 3.2, 4.1,
                  [trade("INDX", "2025-01-06", "BUY", idx["2025-01-06"])], idx, 38.4, currency="CAD"),
-        position("ACME-1", "ACME", "Acme Rockets Inc.", "stock", "2025-01-07", None, 24.6, 4.0, fills, acme, 27.3),
+        position("ACME-1", "ACME", "Acme Rockets Inc.", "stock", "2025-01-07", None, 24.6, 4.0, fills, acme, 27.3,
+                 checks=[{"date": "2025-06-20", "status": "weakened", "text": "Invented check: one launch slipped."},
+                         {"date": "2025-05-20", "status": "intact", "text": "Invented check: orders kept growing."}]),
         position("WDGT-1", "WDGT", "Widget Makers Corp", "stock", "2025-02-03", "2025-04-02", -11.8, 1.3, [
             trade("WDGT", "2025-02-03", "BUY", wdgt["2025-02-03"], "wdgt-start"),
             trade("WDGT", "2025-04-02", "SELL", wdgt["2025-04-02"], "april-shuffle")], wdgt,

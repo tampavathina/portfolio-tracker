@@ -234,6 +234,14 @@ function verdict(word) {
     h("span", { "aria-hidden": "true" }, VERDICT_MARKS[word] || ""), ` ${word}`);
 }
 
+const CHECK_MARKS = { intact: "✓", weakened: "↓", broken: "✕" };
+const CHECK_COLOURS = { intact: "good", weakened: "mixed", broken: "bad" };
+
+function checkStatus(status) {
+  return h("span", { class: `verdict ${CHECK_COLOURS[status]}` },
+    h("span", { "aria-hidden": "true" }, CHECK_MARKS[status]), ` ${status}`);
+}
+
 /** "Bought at 20.36 USD, 8.1% of the portfolio, in 2 fills" */
 function tradeSummary(trade) {
   if (trade.side === "EXPIRED") return "Expired at zero";
@@ -673,6 +681,12 @@ function thesisLine(position) {
   return h("span", { class: "clip" }, latest.text);
 }
 
+/** The newest answer to "is the reason I own this still true?" */
+function latestCheck(position) {
+  const [latest] = position.thesis_checks;
+  return latest ? checkStatus(latest.status) : h("span", { class: "quiet" }, isOption(position) ? "n/a" : "not checked yet");
+}
+
 function weightCell(weight) {
   const bar = h("span", { class: "weight-bar", "aria-hidden": "true" }, h("span"));
   bar.firstChild.style.width = `${Math.min(100, weight)}%`;
@@ -689,6 +703,7 @@ function holdingsTable(open) {
     { title: "Weight", className: "number col-weight", cell: (row) => weightCell(row.weight_pct) },
     { title: "Return", className: "number col-return", cell: unlessUninvested((row) => change(row.return_pct)) },
     { title: "vs ZSP", className: "number col-versus", cell: unlessUninvested((row) => change(versusBenchmark(row), " pts")) },
+    { title: "Thesis check", className: "col-check", cell: unlessUninvested(latestCheck) },
     { title: "Latest thesis", className: "col-wide", cell: unlessUninvested(thesisLine) },
   ], rows, "holdings");
 }
@@ -758,7 +773,8 @@ function sharesPart(ticker, trips, trip) {
     section("Price", priceChart(trip, trades, timeline)),
     section("Timeline", thesisInfo.note, timeline.node),
     section("Exit conditions", exitConditions(thesisInfo.current, trip.evaluation)),
-    section("Evaluation", evaluation(trip, thesisInfo.current)),
+    trip.status === "closed" ? section("Evaluation", evaluation(trip, thesisInfo.current)) : null,
+    trip.status === "open" || trip.thesis_checks.length ? section("Thesis check", thesisChecks(trip.thesis_checks)) : null,
   ];
 }
 
@@ -940,24 +956,32 @@ function exitConditions(thesis, evaluated) {
     evaluated && !triggered ? h("p", { class: "quiet" }, "None recorded as triggered.") : null);
 }
 
+/** Every check, newest first. A result is only scored once the position is sold. */
+function thesisChecks(checks) {
+  return h("div", {},
+    h("p", { class: "explain" }, "Is the reason I own this still true?"),
+    checks.length
+      ? h("ol", { class: "timeline checks" }, checks.map((check) => h("li", { class: "entry" },
+          h("time", { datetime: check.date }, check.date),
+          h("div", {}, h("p", { class: "score" }, checkStatus(check.status)), check.text ? journalText(check.text) : null))))
+      : h("p", { class: "quiet" }, "Not checked yet."));
+}
+
 function evaluation(position, thesis) {
   const scored = position.evaluation;
-  const noVerdict = position.status === "open"
-    ? h("span", { class: "quiet" }, "Still open, no verdict recorded")
-    : missingNote();
   return h("div", {},
     h("p", { class: "explain" }, "Scored separately, because a bad decision can still make money and a good one can lose it."),
     h("div", { class: "scores" },
       h("div", { class: "decision" },
         h("h3", {}, "Decision"),
         h("p", { class: "explain" }, DECISION_MEANING),
-        h("p", { class: "score" }, scored ? verdict(scored.decision) : noVerdict),
+        h("p", { class: "score" }, verdict(scored?.decision)),
         h("p", {}, "Thesis: ", thesis ? `dated ${thesis.date}` : missingNote()),
         h("p", {}, "Exit rule: ", scored?.exit_condition_triggered || "none recorded as triggered")),
       h("div", {},
         h("h3", {}, "Result"),
         h("p", { class: "explain" }, RESULT_MEANING),
-        h("p", { class: "score" }, scored ? verdict(scored.result) : noVerdict.cloneNode(true)),
+        h("p", { class: "score" }, verdict(scored?.result)),
         h("p", {}, change(position.return_pct), " return, ", change(versusBenchmark(position), " pts"), " versus ZSP"))),
     scored?.text ? h("div", { class: "reason" }, journalText(scored.text)) : null);
 }
@@ -989,9 +1013,9 @@ function optionContract(position) {
 
 /* ---------- 7. Journal screen ---------- */
 
-const TYPE_NAMES = { buy: "Buy", sell: "Sell", mixed: "Buy and sell", thesis: "Thesis" };
+const TYPE_NAMES = { buy: "Buy", sell: "Sell", mixed: "Buy and sell", thesis: "Thesis", check: "Thesis check" };
 
-/** One list of everything worth reading: decisions, thesis versions, unexplained trades. */
+/** One list of everything worth reading: decisions, theses, thesis checks, unexplained trades. */
 function journalEntries() {
   const tradesByDecision = groupBy(lookup.decidedTrades.filter(hasReason), (trade) => trade.decision.id);
   const decisions = data.decisions.filter((decision) => decision.reason).map((decision) => ({
@@ -1002,16 +1026,21 @@ function journalEntries() {
     date: thesis.date, type: "thesis", tickers: [ticker], missing: false,
     build: () => thesisEntry(ticker, thesis, i, versions.length),
   })));
+  const checks = data.positions.flatMap((position) => position.thesis_checks.map((check) => ({
+    date: check.date, type: "check", tickers: [stockTicker(position)], missing: false,
+    build: () => journalEntry(check, ["Thesis check ", h("a", { href: positionLink(position.id) }, tradeName(position)), " ",
+      checkStatus(check.status)], "thesis", check.text ? journalText(check.text) : null),
+  })));
   const unexplained = lookup.decidedTrades.filter((trade) => !hasReason(trade)).map((trade) => ({
     date: trade.date, type: trade.side.toLowerCase(), tickers: [stockTicker(trade.position)], missing: true,
     build: () => unexplainedEntry(trade),
   }));
-  return [...decisions, ...theses, ...unexplained].sort((a, b) => b.date.localeCompare(a.date) || a.missing - b.missing);
+  return [...decisions, ...theses, ...checks, ...unexplained].sort((a, b) => b.date.localeCompare(a.date) || a.missing - b.missing);
 }
 
 function matchesFilters(entry, filters) {
   const typeMatches = !filters.type || entry.type === filters.type
-    || (entry.type === "mixed" && filters.type !== "thesis");
+    || (entry.type === "mixed" && ["buy", "sell"].includes(filters.type));
   const weekMatches = !filters.week || weekStart(entry.date) === filters.week;
   return typeMatches && weekMatches
     && (!filters.ticker || entry.tickers.includes(filters.ticker))
@@ -1101,7 +1130,7 @@ function journalScreen(query) {
     title: "Journal",
     content: [
       h("h1", { tabindex: "-1" }, "Journal"),
-      h("p", { class: "lede" }, `Every decision and thesis, newest first. ${explained} of ${plural(lookup.decidedTrades.length, "trade")} ${explained === 1 ? "has" : "have"} a written reason.`),
+      h("p", { class: "lede" }, `Every decision, thesis and thesis check, newest first. ${explained} of ${plural(lookup.decidedTrades.length, "trade")} ${explained === 1 ? "has" : "have"} a written reason.`),
       controls.node, count, results,
     ],
   };
@@ -1112,7 +1141,7 @@ function filterControls(filters, update, weekButton) {
   const ticker = h("select", { onchange: () => update({ ticker: ticker.value }) },
     option("", "All"), lookup.tickers.map((name) => option(name, name)));
   const type = h("select", { onchange: () => update({ type: type.value }) },
-    option("", "All"), ["buy", "sell", "thesis"].map((name) => option(name, TYPE_NAMES[name])));
+    option("", "All"), ["buy", "sell", "thesis", "check"].map((name) => option(name, TYPE_NAMES[name])));
   const missing = h("input", { type: "checkbox", onchange: () => update({ missing: missing.checked }) });
   ticker.value = filters.ticker;
   type.value = filters.type;
