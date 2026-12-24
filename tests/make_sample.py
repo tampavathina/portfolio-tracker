@@ -22,7 +22,7 @@ def walk(start, drift, vol):
 
 def trade(key_name, day, side, price, decision=None):
     return {"key": f"{day} {side} {key_name}", "date": day, "side": side, "price": price,
-            "decision_id": decision}
+            "portfolio_weight_pct": None if side == "EXPIRED" else 4.2, "decision_id": decision}
 
 
 def position(pid, ticker, name, kind, opened, closed, ret, bench, trades, prices=None, weight=None,
@@ -51,8 +51,8 @@ data = {
         "commentary": None, "missing_rationale_count": 6, "hidden_trade_count": 2},
     "positions": [
         position("INDX-1", "INDX", "Sample Broad Market ETF", "etf", "2025-01-06", None, 3.2, 4.1,
-                 [trade("INDX", "2025-01-06", "BUY", idx["2025-01-06"])], idx, 38, currency="CAD"),
-        position("ACME-1", "ACME", "Acme Rockets Inc.", "stock", "2025-01-07", None, 24.6, 4.0, fills, acme, 27),
+                 [trade("INDX", "2025-01-06", "BUY", idx["2025-01-06"])], idx, 38.4, currency="CAD"),
+        position("ACME-1", "ACME", "Acme Rockets Inc.", "stock", "2025-01-07", None, 24.6, 4.0, fills, acme, 27.3),
         position("WDGT-1", "WDGT", "Widget Makers Corp", "stock", "2025-02-03", "2025-04-02", -11.8, 1.3, [
             trade("WDGT", "2025-02-03", "BUY", wdgt["2025-02-03"], "wdgt-start"),
             trade("WDGT", "2025-04-02", "SELL", wdgt["2025-04-02"], "april-shuffle")], wdgt,
@@ -65,7 +65,7 @@ data = {
         position("WDGT-2", "WDGT", "Widget Makers Corp", "stock", "2025-05-05", "2025-05-05", 0.0, 0.0, [
             trade("WDGT", "2025-05-05", "BUY", 71.2), trade("WDGT", "2025-05-05", "SELL", 71.2)], source="trades"),
         position("ACME-2025-09-19-P-18", "ACME", "Acme Rockets Inc.", "option", "2025-06-02", None, 50.0, .9, [
-            trade("ACME-2025-09-19-P-18", "2025-06-02", "BUY", .4, "acme-put")],
+            trade("ACME-2025-09-19-P-18", "2025-06-02", "BUY", .4, "acme-put")], weight=1.6,
             option={"type": "put", "strike": 18, "expiry": "2025-09-19"}, source="last_trade")],
     "theses": {"ACME": [
         {"date": "2025-01-06", "text": "Invented thesis, version one. Rockets sell.\n\nA second paragraph for layout.",

@@ -58,7 +58,7 @@ def pct(fraction):
 
 
 def whole_pct(fraction):
-    """For weights and the daily chart, where finer figures would let someone work out trade sizes."""
+    """For the daily chart, which is drawn in whole percents."""
     return round(fraction * 100)
 
 
@@ -176,7 +176,7 @@ def classify_deposits(rows, settings):
     kept = []
     for row in rows:
         if row["type"] == "Fee":
-            if row["cash"] != -float(settings["subscription_eft_amount"]):
+            if row["currency"] != "CAD" or row["cash"] != -float(settings["subscription_eft_amount"]):
                 raise BuildError(f"The fee dated {row['date']} is not the subscription fee. Should it count as a cost?")
             row = {**row, "type": "Subscription"}
         if row["type"] == "MoneyMovement":
@@ -279,7 +279,7 @@ def prices_match_trades(history, trades, fx):
         if trade["date"] not in history["closes"]:  # weekend or holiday: try the sessions on each side
             before = [d for d in history["closes"] if d < trade["date"]]
             after = [d for d in history["closes"] if d > trade["date"]]
-            days = before[-1:] + after[:1]
+            days = [d for d in before[-1:] + after[:1] if abs(days_between(trade["date"], d)) <= 5]
         if not any(history["lows"][d] * (1 - PRICE_TOLERANCE) <= price <= history["highs"][d] * (1 + PRICE_TOLERANCE)
                    for d in days):
             return False
@@ -288,13 +288,16 @@ def prices_match_trades(history, trades, fx):
 
 def choose_history(ticker, histories, trades, fx):
     """The listing whose prices match the trades, or None if there are no prices at all."""
-    for history in histories:
-        if prices_match_trades(history, trades, fx):
-            return history
+    matching = [history for history in histories if prices_match_trades(history, trades, fx)]
+    if len(matching) > 1:
+        raise BuildError(f"{ticker}: more than one listing matches the trade prices. Add the right one to YAHOO_SYMBOLS.")
+    if matching:
+        return matching[0]
     if histories:
         # Quietly switching to trade prices would change the portfolio's return, so ask instead.
         raise BuildError(f"{ticker}: market prices exist but don't match the trade prices. A stock split since "
-                         "the trades is the likeliest cause, because Yahoo rescales its older prices.")
+                         "the trades is the likeliest cause, because Yahoo rescales its older prices. To value it at "
+                         "its trade prices instead, list it under use_trade_prices in the private settings.")
     return None
 
 
@@ -304,7 +307,7 @@ def convert_price(price, from_currency, to_currency, day, fx):
     return price * close_on(fx, day) if to_currency == "CAD" else price / close_on(fx, day)
 
 
-def load_prices(rows, first_day):
+def load_prices(rows, first_day, use_trade_prices=()):
     """Download everything. Returns market histories, USD/CAD closes, benchmark history, fallback tickers."""
     from_day = shift(first_day, -2 * CHART_MARGIN_DAYS)
     fx_chart = download(FX_SYMBOL, from_day)
@@ -315,6 +318,9 @@ def load_prices(rows, first_day):
     market, fallbacks = {}, []
     stock_trades = [row for row in rows if row["type"] == "Trade" and not row["option"]]
     for ticker in sorted({row["ticker"] for row in stock_trades}):
+        if ticker in use_trade_prices:
+            fallbacks.append(ticker)
+            continue
         trades = [row for row in stock_trades if row["ticker"] == ticker]
         symbols = [YAHOO_SYMBOLS[ticker]] if ticker in YAHOO_SYMBOLS else [ticker, ticker + ".TO", ticker + ".NE"]
         charts = (download(symbol, from_day) for symbol in symbols)
@@ -508,15 +514,16 @@ def trade_key(position, fill):
     return f"{fill['date']} {side} {name}"
 
 
-def describe_trade(position, fill, currency, claimed, fx):
-    """One entry of a position's `trades` list. It never says how big the trade was."""
+def describe_trade(position, fill, currency, values, claimed, fx):
+    """One entry of a position's `trades` list."""
     key = trade_key(position, fill)
     if fill["type"] == "OptionExpiry":
         return {"key": key, "date": fill["date"], "side": "EXPIRED", "price": 0,
-                "decision_id": None}
+                "portfolio_weight_pct": None, "decision_id": None}
     price = convert_price(fill["unit_price"], fill["currency"], currency, fill["date"], fx)
     return {"key": key, "date": fill["date"], "side": fill["sub_type"],
             "price": round(price / 100, 4) if position["option"] else round(price, 2),
+            "portfolio_weight_pct": pct(cash_in_cad(fill, fx) / close_on(values, fill["date"])),
             "decision_id": claimed.get(key)}
 
 
@@ -546,13 +553,13 @@ def describe_position(position, as_of, market, fx, benchmark, values, claimed, e
         "underlying": position["ticker"] if option else None, "option": option,
         "status": "closed" if closed else "open", "opened": position["opened"], "closed": closed,
         "days_held": days_between(position["opened"], end),
-        "weight_pct": None if closed or option else whole_pct(value / values[as_of]),
+        "weight_pct": None if closed else pct(value / values[as_of]),
         "return_pct": pct(position_return(position, value, fx)),
         "benchmark_return_pct": pct(close_on(adjusted, end) / close_on(adjusted, position["opened"]) - 1),
         "price_source": source, "currency": currency,
         "prices": [{"date": day, "close": round(close, 2)}
                    for day, close in (history["closes"] if history else {}).items() if first <= day <= last],
-        "trades": [describe_trade(position, fill, currency, claimed, fx) for fill in position["fills"]],
+        "trades": [describe_trade(position, fill, currency, values, claimed, fx) for fill in position["fills"]],
         "evaluation": evaluations.get(position["id"]),
     }
 
@@ -833,7 +840,8 @@ def main():
         print_private_check(rows, settings, export_date)
         return
     journal = yaml.safe_load((REPO / "journal.yaml").read_text(encoding="utf-8"))
-    market, fx, benchmark, fallbacks = load_prices(rows, str(settings["starting_deposit"]["date"]))
+    market, fx, benchmark, fallbacks = load_prices(
+        rows, str(settings["starting_deposit"]["date"]), settings.get("use_trade_prices") or ())
     data, facts = build(rows, settings, journal, market, fx, benchmark, export_date)
     text = json.dumps(data, indent=1, ensure_ascii=False, allow_nan=False) + "\n"
     (REPO / "site" / "data.json").write_text(text, encoding="utf-8", newline="\n")

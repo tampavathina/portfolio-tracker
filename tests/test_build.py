@@ -254,7 +254,9 @@ class PortfolioReturn(unittest.TestCase):
         self.assertEqual(data["portfolio"]["benchmark_return_pct"], 4.0)
         found = positions_by_id(data)
         self.assertEqual(found["XYZ-1"]["return_pct"], 20.0)
-        self.assertEqual(found["XYZ-1"]["weight_pct"], 22)       # 240 / 1085 is 22.12%
+        self.assertEqual(found["XYZ-1"]["weight_pct"], 22.12)    # 240 / 1085
+        self.assertEqual(found["ABC-1"]["trades"][0]["portfolio_weight_pct"], 15.0)
+        self.assertIsNone(found[CALL_ID]["trades"][-1]["portfolio_weight_pct"])  # the expiry
         self.assertEqual(found["XYZ-1"]["kind"], "etf")
         self.assertEqual(found["ABC-1"]["return_pct"], -20.0)
 
@@ -291,6 +293,8 @@ class Prices(unittest.TestCase):
         trades = [trade(D1, "BUY", "ABC", 1, 10)]
         self.assertIs(b.choose_history("ABC", [american, canadian], trades, FX), canadian)
         self.assertIsNone(b.choose_history("ABC", [], trades, FX))
+        with self.assertRaisesRegex(b.BuildError, "more than one listing"):
+            b.choose_history("ABC", [canadian, canadian], trades, FX)
 
     def test_a_stock_split_stops_the_build(self):
         # Bought at 10. After a 2-for-1 split, the price source shows that day as 5.
@@ -394,20 +398,6 @@ class PublicOutput(unittest.TestCase):
         private = re.compile("quantity|shares|cash|deposit|amount|cost|value|dollar|account|currency_rate", re.I)
         self.assertEqual([name for name in names(data) if private.search(name)], [])
         json.dumps(data, allow_nan=False)
-
-    def test_nothing_shows_the_size_of_a_trade(self):
-        # A price plus an exact weight would let someone work out the portfolio's value.
-        # Without the expiry row the contract is still open, so its weight is checked too.
-        still_open = [row for row in sample_rows() if row["type"] != "OptionExpiry"]
-        for rows in (sample_rows(), still_open):
-            data, _ = run(rows=rows)
-            self.assertIsNone(positions_by_id(data)[CALL_ID]["weight_pct"])
-            for position in data["positions"]:
-                self.assertIn(type(position["weight_pct"]), (int, type(None)))
-                for fill in position["trades"]:
-                    self.assertEqual(set(fill), {"key", "date", "side", "price", "decision_id"})
-            for point in data["portfolio"]["series"]:
-                self.assertEqual((type(point["portfolio_pct"]), type(point["benchmark_pct"])), (int, int))
 
 
 if __name__ == "__main__":

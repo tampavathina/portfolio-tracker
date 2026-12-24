@@ -46,8 +46,8 @@ function signed(value, unit = "%") {
   return sign + Math.abs(rounded).toFixed(1) + unit;
 }
 
-/** The daily series and the weights are whole percents, so no decimals. */
-const percent = (value) => `${Math.round(value)}%`;
+/** The daily series is in whole percents, so no decimals. */
+const percent = (value) => `${value.toFixed(1)}%`;
 const signedWhole = (value) => signed(value).replace(".0%", "%");
 
 function price(value) {
@@ -234,15 +234,22 @@ function verdict(word) {
     h("span", { "aria-hidden": "true" }, VERDICT_MARKS[word] || ""), ` ${word}`);
 }
 
-/** "Bought at 20.36 USD, in 2 fills" */
+/** "Bought at 20.36 USD, 8.1% of the portfolio, in 2 fills" */
 function tradeSummary(trade) {
   if (trade.side === "EXPIRED") return "Expired at zero";
   const prices = trade.fills.map((fillRow) => fillRow.price);
   const [low, high] = [price(Math.min(...prices)), price(Math.max(...prices))];
+  const weight = tradeWeight(trade);
   return [
     `${trade.side === "BUY" ? "Bought" : "Sold"} at ${low === high ? low : `${low} to ${high}`} ${trade.position.currency}`,
+    weight === null ? "" : `, ${percent(weight)} of the portfolio`,
     trade.fills.length > 1 ? `, in ${trade.fills.length} fills` : "",
   ].join("");
+}
+
+function tradeWeight(trade) {
+  const weights = trade.fills.map((fillRow) => fillRow.portfolio_weight_pct).filter((weight) => weight !== null);
+  return weights.length ? weights.reduce((sum, weight) => sum + weight, 0) : null;
 }
 
 /**
@@ -667,7 +674,6 @@ function thesisLine(position) {
 }
 
 function weightCell(weight) {
-  if (weight === null) return h("span", { class: "quiet" }, "not shown");
   const bar = h("span", { class: "weight-bar", "aria-hidden": "true" }, h("span"));
   bar.firstChild.style.width = `${Math.min(100, weight)}%`;
   return h("span", { class: "weight" }, percent(weight), bar);
@@ -675,12 +681,11 @@ function weightCell(weight) {
 
 function holdingsTable(open) {
   const rows = [...open].sort((a, b) => b.weight_pct - a.weight_pct);
-  const invested = open.reduce((sum, position) => sum + (position.weight_pct || 0), 0);
-  const restName = open.some(isOption) ? "Uninvested and options" : "Uninvested";
+  const invested = open.reduce((sum, position) => sum + position.weight_pct, 0);
   rows.push({ uninvested: true, className: "uninvested", weight_pct: Math.max(0, 100 - invested) });
   const unlessUninvested = (cell) => (row) => (row.uninvested ? "" : cell(row));
-  return table("Open holdings", [
-    { title: "Holding", className: "col-name", cell: (row) => (row.uninvested ? h("span", { class: "ticker" }, restName) : holdingName(row)) },
+  return table("Open holdings, largest first", [
+    { title: "Holding", className: "col-name", cell: (row) => (row.uninvested ? h("span", { class: "ticker" }, "Uninvested") : holdingName(row)) },
     { title: "Weight", className: "number col-weight", cell: (row) => weightCell(row.weight_pct) },
     { title: "Return", className: "number col-return", cell: unlessUninvested((row) => change(row.return_pct)) },
     { title: "vs ZSP", className: "number col-versus", cell: unlessUninvested((row) => change(versusBenchmark(row), " pts")) },
@@ -712,9 +717,8 @@ function notes(portfolio) {
     h("li", {}, "Percentages only, by design. No amounts of money or share counts are shown."),
     h("li", {}, "“vs ZSP” is the return minus ZSP’s return over the same dates, in percentage points."),
     h("li", {}, "Returns are worked out in Canadian dollars and include dividends."),
-    h("li", {}, "Trade sizes aren’t shown, and weights and the daily chart are rounded to whole percents, because finer figures would give away the size of the portfolio."),
+    h("li", {}, "The daily chart is rounded to whole percents."),
     h("li", {}, "The USD account subscription fee is excluded."),
-    data.positions.some(isOption) ? h("li", {}, "Option weights aren’t shown.") : null,
     hidden > 0 ? h("li", {}, hidden === 1
       ? "One minor trade isn’t shown but is counted in the totals."
       : `${count} minor trades aren’t shown but are counted in the totals.`) : null);
@@ -790,7 +794,7 @@ function tripFigures(position) {
     figure("ZSP, same dates", signed(position.benchmark_return_pct)),
     figure("Versus ZSP", change(versusBenchmark(position), " pts")),
     figure(isOpen ? "Held so far" : "Held", plural(position.days_held, "day"), datesHeld(position)),
-    isOpen && position.weight_pct !== null ? figure("Weight", percent(position.weight_pct), "of the portfolio") : null);
+    isOpen ? figure("Weight", percent(position.weight_pct), "of the portfolio") : null);
 }
 
 /**

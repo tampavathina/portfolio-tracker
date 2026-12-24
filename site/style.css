@@ -182,10 +182,6 @@ th:last-child, td:last-child { padding-right: 0; }
 .holdings .col-wide { padding-left: 12px; }
 .clip { display: block; overflow: hidden; font-family: var(--words); text-overflow: ellipsis; white-space: nowrap; }
 .holdings .quiet { font-size: 14px; }
-.uninvested .ticker { font-weight: 400; }
-.weight-bar { display: block; height: 4px; margin-top: 5px; background: var(--rule); border-radius: 2px; }
-.weight-bar span { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
-.uninvested .weight-bar span { background: var(--rule-strong); }
 
 .data-table { margin-top: 14px; font-size: 14px; }
 .data-table + .data-table { margin-top: 2px; }
@@ -198,6 +194,10 @@ th:last-child, td:last-child { padding-right: 0; }
 
 .tag { display: inline-block; padding: 0 7px; border: 1px solid var(--rule-strong); border-radius: 3px; color: var(--ink-soft); font-size: 12px; font-weight: 400; line-height: 1.55; vertical-align: 1px; }
 .tag.strong { border-color: currentColor; color: var(--notice); }
+.uninvested .ticker { font-weight: 400; }
+.weight-bar { display: block; height: 4px; margin-top: 5px; background: var(--rule); border-radius: 2px; }
+.weight-bar span { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.uninvested .weight-bar span { background: var(--rule-strong); }
 .verdict { white-space: nowrap; }
 .verdict.good { color: var(--gain); }
 .verdict.bad { color: var(--loss); }
