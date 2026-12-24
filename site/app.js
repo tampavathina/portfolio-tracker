@@ -355,6 +355,7 @@ function linePath(points) {
  * A line chart that redraws when its width changes.
  * spec: {
  *   label, dates, series: [{ name, style, values, endLabel }], format(value), height (wide screens),
+ *   intro                                    draw the chart in, once
  *   ribbon                                   fill the gap between the first two series with fine lines
  *   details(i) -> [{ value, name, style }]   rows for the tooltip
  *   dots: [{ date, value, style }]           trades at their price
@@ -363,7 +364,8 @@ function linePath(points) {
  * }
  */
 function chart(spec) {
-  const host = h("div", { class: "chart" });
+  const host = h("div", { class: `chart ${spec.intro ? "intro" : ""}` });
+  if (spec.intro) setTimeout(() => host.classList.remove("intro"), 2000);
   let drawnWidth = 0;
   host.draw = () => {
     const width = host.clientWidth;
@@ -567,7 +569,8 @@ function portfolioScreen() {
   return {
     title: "Portfolio",
     content: [
-      h("div", { class: "field" }, opening(data.portfolio), performanceSection(data.portfolio)),
+      banner(data.portfolio),
+      commentary(data.portfolio),
       section("Holdings", open.length ? [allocationStrip(open), holdingsTable(open)] : h("p", {}, "Nothing is held right now.")),
       section("Closed trades", closed.length
         ? [h("p", { class: "explain" }, h("strong", {}, "Decision: "), DECISION_MEANING, " ", h("strong", {}, "Result: "), RESULT_MEANING),
@@ -578,21 +581,27 @@ function portfolioScreen() {
   };
 }
 
-/** The headline stays in place while the commentary scrolls past it, then the full chart follows. */
-function opening(portfolio) {
-  return h("div", { class: "opening" },
-    h("div", { class: "pinned" },
-      h("h1", { tabindex: "-1", class: "tagline" }, "My trades and why I made them"),
-      headline(portfolio),
-      chartPreview(portfolio.series)),
-    h("section", { class: "commentary" },
-      h("h2", {}, "Commentary"),
-      portfolio.commentary
-        ? h("div", { class: "words" }, paragraphs(portfolio.commentary))
-        : h("p", { class: "quiet" }, "No overall commentary has been written yet.")));
+/** The headline, the return and the full chart, all on the first screen. */
+function banner(portfolio) {
+  return h("div", { class: "banner" },
+    h("div", { class: "opening" },
+      h("h1", { tabindex: "-1" }, "My trades and why I made them"),
+      headline(portfolio)),
+    performanceSection(portfolio));
 }
 
-/** A small copy of the return chart. It takes the reader straight to the full one. */
+/** The small chart stays in place while the commentary scrolls past it. */
+function commentary(portfolio) {
+  return h("section", { class: "commentary" },
+    h("div", { class: "pinned" },
+      h("h2", {}, "Commentary"),
+      chartPreview(portfolio.series)),
+    portfolio.commentary
+      ? h("div", { class: "words" }, paragraphs(portfolio.commentary))
+      : h("p", { class: "quiet" }, "No overall commentary has been written yet."));
+}
+
+/** A small copy of the return chart. It takes the reader back to the full one. */
 function chartPreview(series) {
   if (series.length < 2) return null;
   const [width, height] = [600, 150];
@@ -608,12 +617,11 @@ function chartPreview(series) {
     target.focus({ preventScroll: true });
     target.scrollIntoView({ behavior: calm ? "auto" : "smooth" });
   };
-  const drawing = svg("svg", { viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: "none", "aria-hidden": "true", class: introShown ? "" : "intro" },
+  const drawing = svg("svg", { viewBox: `0 0 ${width} ${height}`, preserveAspectRatio: "none", "aria-hidden": "true" },
     ribbon(lines[0], lines[1], xs, yOf),
     svg("path", { class: "line benchmark", d: linePath(lines[1].map((value, i) => [xs[i], yOf(value)])) }),
     svg("path", { class: "line portfolio", d: linePath(lines[0].map((value, i) => [xs[i], yOf(value)])) }));
-  setTimeout(() => drawing.classList.remove("intro"), 2000);
-  return h("button", { type: "button", class: "chart-preview", onclick: showChart }, drawing, h("span", {}, "See the full chart"));
+  return h("button", { type: "button", class: "chart-preview", onclick: showChart }, drawing, h("span", {}, "Back to the full chart"));
 }
 
 const RIBBON_LINES = 13;
@@ -671,7 +679,8 @@ function performanceSection(portfolio) {
       h("h3", {}, "Time-weighted return, day by day"),
       legend(lines.map((line) => ({ style: line.style, text: line.endLabel })))),
     chart({
-      height: 400,
+      height: 320,
+      intro: !introShown,
       ribbon: true,
       label: "Time-weighted return by date. Use the arrow keys to read values.",
       dates: series.map((point) => point.date),

@@ -1,7 +1,7 @@
 /*
   Layout idea: yellow highlighter means "a reason was written down". It marks the trades under
-  the chart and the edge of every reason, and nothing else on the site is yellow. The front page
-  opens on solid blue, with fine lines filling the gap between the portfolio and its benchmark.
+  the chart and the edge of every reason, and nothing else on the site is yellow. Fine lines
+  fill the gap between the portfolio and its benchmark.
   Facts are set in Archivo; words from the journal are in Literata.
 */
 
@@ -10,20 +10,21 @@
 
 :root {
   color-scheme: light;
-  --page: #e8eef6;
-  --raised: #f8fbff;
-  --ink: #111f45;
-  --ink-soft: #4a5979;
-  --rule: #cbd6e6;
-  --rule-strong: #8c9dbc;
-  --tint: #dbe4f0;
-  --accent: #1f35c7;
-  --block: #1f35c7;
-  --benchmark: #6b7893;
+  --page: #eff2f4;
+  --raised: #fafbfc;
+  --ink: #1d2a3f;
+  --ink-soft: #546175;
+  --rule: #d6dce3;
+  --rule-strong: #94a0b1;
+  --tint: #e3e8ed;
+  --accent: #35549b;
+  --block: #46619f;
+  --benchmark: #718096;
   --gain: #076442;
   --loss: #b0261e;
   --notice: #744b00;
   --mark: #e6cf86;
+  --mark-edge: #8f783a;
 
   --sans: Archivo, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   --words: Literata, Charter, "Iowan Old Style", Cambria, Georgia, serif;
@@ -33,20 +34,21 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --page: #0f1a38;
-    --raised: #1a2750;
-    --ink: #ebf0fb;
-    --ink-soft: #a6b4d2;
-    --rule: #28375f;
-    --rule-strong: #566892;
-    --tint: #18244a;
-    --accent: #8ea6ff;
-    --block: #2f47d6;
-    --benchmark: #8a98b6;
+    --page: #151d2b;
+    --raised: #202a3b;
+    --ink: #e8ecf2;
+    --ink-soft: #a9b4c4;
+    --rule: #2d394c;
+    --rule-strong: #596880;
+    --tint: #1d2737;
+    --accent: #9db4e8;
+    --block: #46619f;
+    --benchmark: #8b98ab;
     --gain: #66d6a4;
     --loss: #ff9d92;
     --notice: #edc27a;
     --mark: #d9c27c;
+    --mark-edge: #d9c27c;
   }
 }
 
@@ -116,38 +118,23 @@ main > h1 + p { margin-top: 12px; }
 .section.beside .section-title { padding-right: 24px; }
 
 
-/* Front page. One field of solid blue holds the opening and the chart. */
+/* Front page. The chart is the banner; the commentary scrolls past a small copy of it. */
 
-.field {
-  --page: #1f35c7;
-  --raised: #15268f;
-  --ink: #ffffff;
-  --ink-soft: #ccd5ff;
-  --rule: #3c52da;
-  --rule-strong: #8799f5;
-  --tint: #1a2db0;
-  --accent: #ffffff;
-  --benchmark: #a9b8ff;
-  --gain: #a6f0cd;
-  --mark: #eedb94;
-  --mark-edge: #eedb94;
-  margin-top: -2px;
-  padding: 36px 0 72px;
-  color: var(--ink);
-}
-/* Colour to both edges of the window without making the page wider than it. */
-.field, body:has(.field) .masthead { background: #1f35c7; box-shadow: 0 0 0 100vmax #1f35c7; clip-path: inset(0 -100vmax 1px); }
-body:has(.field) .masthead { --ink: #ffffff; --ink-soft: #ccd5ff; --accent: #ffffff; padding-bottom: 16px; }
-body:has(.field) main { padding-top: 0; }
+.opening { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px 40px; }
+.opening h1 { max-width: 10em; font-size: 54px; }
+@media (min-width: 1160px) { .opening { display: grid; grid-template-columns: minmax(0, 1fr) auto; } }
+.opening .figure .note { max-width: 19ch; }
+.banner .section { margin-top: 26px; }
+.banner .section:focus { outline: none; }
+.banner .section-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.opening { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 40px 88px; align-items: start; }
-.tagline { font-size: 78px; font-weight: 800; line-height: 0.96; letter-spacing: -0.04em; }
-.commentary h2 { font-size: 16px; font-stretch: 100%; letter-spacing: 0; }
-.commentary .words { margin-top: 14px; font-size: 24px; line-height: 1.52; }
+.commentary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 32px 88px; align-items: start; margin-top: 112px; }
+.commentary h2 { font-size: 34px; }
+.commentary .words { font-size: 23px; line-height: 1.55; }
 .commentary .words > * + * { margin-top: 30px; }
-@media (min-width: 761px) and (min-height: 660px) {
-  .pinned { position: sticky; top: 36px; }
-  .commentary { padding-bottom: 22vh; }
+@media (min-width: 761px) and (min-height: 560px) {
+  .pinned { position: sticky; top: 14vh; }
+  .commentary .words { padding-bottom: 12vh; }
 }
 /* The paragraph being read is brightest. Browsers without scroll timelines show them all at full strength. */
 @supports (animation-timeline: view()) {
@@ -156,17 +143,16 @@ body:has(.field) main { padding-top: 0; }
     .commentary .words > :first-child { animation-name: read-first; }
   }
 }
-@keyframes read { 0%, 12% { opacity: 0.55; } 35%, 70% { opacity: 1; } 95%, 100% { opacity: 0.55; } }
-@keyframes read-first { 0%, 70% { opacity: 1; } 95%, 100% { opacity: 0.55; } }
+@keyframes read { 0%, 12% { opacity: 0.68; } 35%, 70% { opacity: 1; } 95%, 100% { opacity: 0.68; } }
+@keyframes read-first { 0%, 70% { opacity: 1; } 95%, 100% { opacity: 0.68; } }
 
-.chart-preview { display: block; width: 100%; margin-top: 30px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
-.chart-preview svg { display: block; width: 100%; height: clamp(110px, 100vh - 570px, 250px); overflow: visible; }
+.chart-preview { display: block; width: 100%; margin-top: 26px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.chart-preview svg { display: block; width: 100%; height: 210px; overflow: visible; }
 .chart-preview path { vector-effect: non-scaling-stroke; }
 .chart-preview span { display: inline-block; margin-top: 10px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .chart-preview:hover span { text-decoration-thickness: 2px; }
 .ribbon path { fill: none; stroke: var(--benchmark); stroke-width: 0.8; stroke-linejoin: round; opacity: 0.75; }
 
-.headline { margin-top: 32px; }
 .headline-figures { display: grid; grid-template-columns: auto auto auto; justify-content: start; gap: 14px 40px; align-items: start; }
 .hero dt { margin-bottom: 4px; color: var(--ink-soft); font-size: 14px; }
 .hero dd { font-size: 58px; font-weight: 750; font-stretch: 110%; line-height: 1; letter-spacing: -0.045em; }
@@ -175,9 +161,6 @@ body:has(.field) main { padding-top: 0; }
 .figure dd { font-size: 25px; font-weight: 650; line-height: 1.25; letter-spacing: -0.015em; }
 .figure .note { color: var(--ink-soft); font-size: 13px; font-weight: 400; letter-spacing: 0; }
 .missing-count { margin-top: 14px; font-size: 14px; }
-.opening + .section { margin-top: 0; scroll-margin-top: 0; padding-top: 24px; }
-.opening + .section:focus { outline: none; }
-.opening + .section .section-title { margin-bottom: 6px; }
 
 
 /* Charts */
@@ -367,20 +350,18 @@ a.ticker:hover { color: var(--accent); text-decoration-color: currentColor; }
 .month > h2 { position: sticky; top: 24px; align-self: start; padding-right: 24px; }
 
 
-/* The one piece of motion: on arrival the small chart draws itself. */
+/* The one piece of motion: on arrival the chart draws itself. */
 
 @media (prefers-reduced-motion: no-preference) {
-  .intro { animation: draw 1.6s cubic-bezier(0.6, 0, 0.2, 1) backwards; }
+  .intro > svg { animation: draw 1.6s cubic-bezier(0.6, 0, 0.2, 1) backwards; }
 }
 @keyframes draw { from { clip-path: inset(-4px 100% -4px 0); } to { clip-path: inset(-4px 0 -4px 0); } }
 
 
 @media (max-width: 760px) {
   body { padding: 0 18px; }
-  h1 { font-size: 40px; }
-  .tagline { font-size: 50px; }
+  h1, .opening h1 { font-size: 44px; }
   .chart-preview svg { height: 110px; }
-  .field { padding: 20px 0 52px; }
   .allocation { height: 84px; gap: 2px; }
   .commentary .words { font-size: 20px; }
   .commentary .words > * + * { margin-top: 20px; }
@@ -393,7 +374,10 @@ a.ticker:hover { color: var(--accent); text-decoration-color: currentColor; }
   .section.beside, .month { display: block; }
   .month > h2 { position: static; margin-bottom: 18px; }
 
-  .opening { grid-template-columns: minmax(0, 1fr); }
+  .opening { display: block; }
+  .headline { margin-top: 24px; }
+  .commentary { display: block; margin-top: 64px; }
+  .commentary .words { margin-top: 26px; }
   .headline-figures, .figures { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 20px; align-items: start; }
   .hero { grid-column: 1 / -1; }
   .hero dd { font-size: 68px; }
