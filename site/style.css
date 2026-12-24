@@ -360,7 +360,7 @@ a.ticker:hover { color: var(--accent); text-decoration-color: currentColor; }
 
 /* Journal */
 
-.week-picker { margin-top: 32px; }
+.week-picker { margin-top: 32px; overflow: hidden; }
 .week-picker svg { display: block; }
 .week-picker .tick { fill: #f1edf7; }
 .week-picker .hit { rx: 2px; }

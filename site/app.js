@@ -11,7 +11,7 @@
 */
 
 const main = document.getElementById("main");
-const SITE_NAME = "Tarun’s portfolio tracker";
+const SITE_NAME = "Tarun’s Portfolio Tracker";
 const MISSING = "rationale missing";
 let data = null;
 let lookup = null;
