@@ -7122,7 +7122,9 @@
     "date": "2026-12-24",
     "text": "I hold ZCN to diversify a US tech-heavy portfolio by both country and industry. Natural resources and finance are key industries in Canada, so it gives me exposure that my other holdings don't.",
     "catalysts": null,
-    "exit_conditions": [],
+    "exit_conditions": [
+     "Increased correlation with the US market. Not much else would make me sell, given how stable the ETF is."
+    ],
     "entry_conditions": []
    }
   ]
