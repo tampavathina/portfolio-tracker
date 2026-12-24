@@ -1,4 +1,4 @@
-"""Build site/data.json from the private export, journal.yaml and daily prices.
+"""Build site/data.json from the private export, the private journal and daily prices.
 
   python build.py                  write site/data.json and print a short summary
   python build.py --check-private  print private share counts and deposit steps, write nothing
@@ -862,7 +862,7 @@ def main():
     if "--check-private" in sys.argv:
         print_private_check(rows, settings, export_date)
         return
-    journal = yaml.safe_load((REPO / "journal.yaml").read_text(encoding="utf-8"))
+    journal = yaml.safe_load((PRIVATE / "journal.yaml").read_text(encoding="utf-8"))
     market, fx, benchmark, fallbacks = load_prices(
         rows, str(settings["starting_deposit"]["date"]), settings.get("use_trade_prices") or ())
     data, facts = build(rows, settings, journal, market, fx, benchmark, export_date)

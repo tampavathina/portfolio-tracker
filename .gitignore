@@ -13,6 +13,7 @@ portfolio-tracker-private/
 private/
 raw/
 settings.yaml
+journal*.yaml
 .env*
 
 # --- Build leftovers ---

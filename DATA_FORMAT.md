@@ -1,6 +1,6 @@
 # Data format
 
-`build.py` reads the private export and settings, `journal.yaml` and daily prices, and writes `site/data.json`. The site reads only `data.json`.
+`build.py` reads the private export, settings and `journal.yaml` (all in `../portfolio-tracker-private`) and daily prices, and writes `site/data.json`. The site reads only `data.json`.
 
 ## Rules
 - Percentages are numbers in percent (`12.5` means 12.5%), rounded to 2 decimals. The daily series is in whole percents. Dates are `YYYY-MM-DD`.
@@ -53,6 +53,8 @@
 `portfolio_weight_pct` is the trade's value as a share of the whole portfolio at that day's close (null for an expiry). `positions` is sorted by `opened`, `trades` and `decisions` by date. `decisions[].tickers` holds stock tickers (an option gives its underlying). A decision's trades are the ones carrying its `decision_id`.
 
 ## `journal.yaml`
+Lives in the private folder, never in this repo.
+
 - `theses.<ticker>[]`: `date`, `text`, `catalysts`, `exit_conditions`, `entry_conditions` (optional), `needs_review`. Anything with `needs_review: true` must not be published. The build leaves it out and lists it in the console. The same flag works on decisions and evaluations.
 - `decisions[]`: `id`, `date`, `trades`, `reason`, `recorded`, `recorded_on`. One decision can cover many trades.
 - **Trade key:** `"<date> <BUY|SELL> <ticker>"`, matching every fill of that ticker on that side that day. Options use the position id in place of the ticker, e.g. `"2026-01-05 BUY ABC-2026-01-16-C-15.5"`. A key that matches nothing, or a trade claimed by two decisions, stops the build.
