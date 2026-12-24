@@ -10,7 +10,7 @@
 
 :root {
   color-scheme: dark;
-  --page: #211f2d;
+  --page: #242034;
   --raised: #302d42;
   --ink: #f6f3fa;
   --ink-soft: #cfc9dc;
@@ -30,10 +30,11 @@
   --violet: #5d5480;
   --glow: #8d5b56;
   --slate: #34314a;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 
   --sans: Archivo, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   --words: Literata, Charter, "Iowan Old Style", Cambria, Georgia, serif;
-  --margin: 212px;
+  --margin: clamp(212px, 21vw, 380px);
 }
 
 /* Dusk at the top of every page, night by the time the reading starts. The faint grain stops the
@@ -45,7 +46,7 @@ body::before {
   inset: 0 0 auto;
   height: 720px;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--grain),
     radial-gradient(38% 46% at 100% 0, var(--slate) 0, transparent 100%),
     radial-gradient(46% 24% at 4% 0, var(--slate) 0, transparent 100%),
     linear-gradient(203deg, transparent 14%, var(--glow) 34%, transparent 56%),
@@ -54,12 +55,25 @@ body::before {
 }
 body:has(.banner)::before { height: 1250px; }
 
+/* The same light, much fainter, drifts down the rest of the page and comes back at the end. */
+html { position: relative; }
+body::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgb(141 91 86 / 0.5), rgb(93 84 128 / 0.42) 260px, transparent 760px),
+    radial-gradient(70% 640px at 100% 900px, rgb(141 91 86 / 0.36), transparent) 0 0 / 100% 2400px,
+    radial-gradient(75% 760px at 0 1600px, rgb(93 84 128 / 0.5), transparent) 0 0 / 100% 2400px;
+}
+
 * { box-sizing: border-box; }
 
 body {
   margin: 0 auto;
-  max-width: 1176px;
-  padding: 0 28px;
+  max-width: 1720px;
+  padding: 0 clamp(28px, 4.2vw, 84px);
   background: var(--page);
   color: var(--ink);
   font: 16px/1.5 var(--sans);
@@ -125,16 +139,16 @@ main > h1 + p { margin-top: 12px; }
 .opening, .masthead, .banner .chart-heading, .banner .chart, main > .lede, main > .back, h1 > .company, .figures, .trips { --ink-soft: #f1edf7; }
 .banner .chart { --rule: rgb(255 255 255 / 0.13); --rule-strong: rgb(255 255 255 / 0.4); }
 .opening { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px 40px; }
-.opening h1 { max-width: 10em; font-size: 54px; }
+.opening h1 { max-width: 10em; font-size: clamp(54px, 4.7vw, 84px); }
 @media (min-width: 1160px) { .opening { display: grid; grid-template-columns: minmax(0, 1fr) auto; } }
 .opening .figure .note { max-width: 19ch; }
 .banner .section { margin-top: 26px; }
 .banner .section:focus { outline: none; }
 .banner .section-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.commentary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 32px 88px; align-items: start; margin-top: 112px; }
+.commentary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px clamp(56px, 7vw, 130px); align-items: start; margin-top: 112px; }
 .commentary h2 { font-size: 34px; }
-.commentary .words { font-size: 23px; line-height: 1.55; }
+.commentary .words { font-size: clamp(23px, 1.75vw, 30px); line-height: 1.55; max-width: none; }
 .commentary .words > * + * { margin-top: 30px; }
 @media (min-width: 761px) and (min-height: 560px) {
   .pinned { position: sticky; top: 14vh; }
@@ -153,7 +167,7 @@ main > h1 + p { margin-top: 12px; }
 .best { margin-top: 26px; }
 .best h3 { color: var(--ink-soft); font-size: 15px; font-weight: 500; }
 .best ol { display: grid; gap: 22px; margin-top: 14px; padding-left: 20px; border-left: 1px solid var(--rule-strong); }
-.best .result { display: grid; grid-template-columns: 3.3em auto; justify-content: start; align-items: baseline; font-size: 42px; font-weight: 620; font-stretch: 110%; line-height: 1.2; letter-spacing: -0.035em; }
+.best .result { display: grid; grid-template-columns: 3.3em auto; justify-content: start; align-items: baseline; font-size: clamp(42px, 3.9vw, 66px); font-weight: 620; font-stretch: 110%; line-height: 1.2; letter-spacing: -0.035em; }
 .best .ticker { justify-self: start; font-size: inherit; font-weight: inherit; letter-spacing: inherit; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .best .note { margin-top: 4px; color: var(--ink-soft); font-size: 14px; }
 .best .explain { margin-top: 18px; font-size: 13px; }
@@ -163,7 +177,7 @@ main > h1 + p { margin-top: 12px; }
 
 .headline-figures { display: grid; grid-template-columns: auto auto auto; justify-content: start; gap: 14px 40px; align-items: start; }
 .hero dt { margin-bottom: 4px; color: var(--ink-soft); font-size: 14px; }
-.hero dd { font-size: 58px; font-weight: 620; font-stretch: 110%; line-height: 1; letter-spacing: -0.045em; }
+.hero dd { font-size: clamp(58px, 5vw, 90px); font-weight: 620; font-stretch: 110%; line-height: 1; letter-spacing: -0.045em; }
 .figures { display: flex; flex-wrap: wrap; gap: 20px 56px; margin-top: 32px; }
 .figure dt { color: var(--ink-soft); font-size: 14px; }
 .figure dd { font-size: 25px; font-weight: 650; line-height: 1.25; letter-spacing: -0.015em; }
@@ -279,7 +293,7 @@ a.ticker:hover { color: var(--accent); text-decoration-color: currentColor; }
 /* Words from the journal */
 
 .reason { margin-top: 12px; padding-left: 20px; border-left: 7px solid var(--mark); }
-.words, .conditions p, .conditions ul { font-family: var(--words); font-size: 17.5px; line-height: 1.62; max-width: 66ch; }
+.words, .conditions p, .conditions ul { font-family: var(--words); font-size: clamp(17.5px, 1.3vw, 21px); line-height: 1.62; max-width: 72ch; }
 .words > * + * { margin-top: 12px; }
 .words li, .conditions li { position: relative; padding-left: 20px; }
 .words li + li, .conditions li + li { margin-top: 6px; }
