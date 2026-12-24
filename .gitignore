@@ -1,0 +1,24 @@
+# --- Private trading data: must never be committed ---
+*.csv
+*.CSV
+*.tsv
+*.xls
+*.xlsx
+*.xlsm
+*.ods
+*.numbers
+activities-export*
+*activities*export*
+portfolio-tracker-private/
+private/
+raw/
+settings.yaml
+.env*
+
+# --- Build leftovers ---
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.cache/
+.claude/
